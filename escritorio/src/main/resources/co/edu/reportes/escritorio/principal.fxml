@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.control.Label?>
+
+<!-- TODO: tabla de reportes y acciones del administrador -->
+<BorderPane xmlns:fx="http://javafx.com/fxml" style="-fx-padding: 20;">
+    <top>
+        <Label text="Panel de Administración" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+    </top>
+</BorderPane>

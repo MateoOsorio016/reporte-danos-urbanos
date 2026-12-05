@@ -1,0 +1,43 @@
+# Secretos (ISO 27001: nunca subir credenciales)
+.env
+*.keystore
+*.jks
+
+# Python / Django
+__pycache__/
+*.pyc
+.venv/
+venv/
+db.sqlite3
+backend/media/
+backend/staticfiles/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node / React
+node_modules/
+web/dist/
+
+# Java / Maven
+escritorio/target/
+
+# Android
+movil/.gradle/
+movil/build/
+movil/app/build/
+movil/local.properties
+movil/.idea/
+*.iml
+captures/
+
+# IDE y sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Los ejecutables finales sí se suben, en entregables/
+!entregables/*.apk
+!entregables/*.jar
