@@ -14,13 +14,29 @@ Si algo cambia, se actualiza aquí primero.
 | POST | `/auth/refresh/` | Todos | Renueva el `access` |
 | POST | `/auth/registro/` | Todos | Crea un ciudadano |
 | GET | `/auth/perfil/` | Autenticado | Datos del usuario actual |
+| POST | `/auth/cambiar-password/` | Autenticado | Cambia la contraseña |
 
 ```json
 // POST /auth/login/
 { "username": "ciudadano", "password": "********" }
 
 // Respuesta 200
-{ "access": "eyJ...", "refresh": "eyJ..." }
+{
+  "access": "eyJ...",
+  "refresh": "eyJ...",
+  "usuario": { "id": 1, "username": "ciudadano", "email": "...", "rol": "CIUDADANO" }
+}
+
+// Respuesta 401 si el usuario o la contraseña no coinciden
+{ "detail": "Usuario o contraseña incorrectos." }
+```
+
+```json
+// POST /auth/cambiar-password/
+{ "password_actual": "********", "password_nueva": "********" }
+
+// Respuesta 200
+{ "detail": "Contraseña actualizada correctamente." }
 ```
 
 ## Categorías
@@ -71,10 +87,10 @@ Si algo cambia, se actualiza aquí primero.
 }
 ```
 
-El listado viene paginado:
+El listado (y `mis-reportes`) viene paginado de a 20. Se pide otra página con `?page=2`:
 
 ```json
-{ "count": 25, "next": "...?page=2", "previous": null, "results": [ /* reportes */ ] }
+{ "count": 25, "total_paginas": 2, "pagina": 1, "results": [ /* reportes */ ] }
 ```
 
 ### Crear reporte (multipart/form-data)
