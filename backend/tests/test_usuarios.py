@@ -41,6 +41,34 @@ class TestRegistro:
         assert respuesta.status_code == 400
         assert "password" in respuesta.data
 
+    def test_registro_requiere_correo(self, cliente):
+        respuesta = cliente.post(
+            f"{URL}registro/",
+            {"username": "nuevo", "password": "ClaveSegura123*"},
+            format="json",
+        )
+
+        assert respuesta.status_code == 400
+        assert "email" in respuesta.data
+
+    def test_registro_con_correo_repetido(self, cliente, ciudadano):
+        respuesta = cliente.post(
+            f"{URL}registro/",
+            {"username": "nuevo", "email": "CIUDADANO@correo.com", "password": "ClaveSegura123*"},
+            format="json",
+        )
+
+        assert respuesta.status_code == 400
+        assert "email" in respuesta.data
+
+    def test_registro_guarda_correo_en_minusculas(self, cliente):
+        cliente.post(
+            f"{URL}registro/",
+            {"username": "nuevo", "email": " Nuevo@Correo.com ", "password": "ClaveSegura123*"},
+            format="json",
+        )
+        assert CustomUser.objects.get(username="nuevo").email == "nuevo@correo.com"
+
     def test_registro_con_usuario_repetido(self, cliente, ciudadano):
         respuesta = cliente.post(
             f"{URL}registro/",
@@ -61,6 +89,24 @@ class TestLogin:
         assert "access" in respuesta.data
         assert "refresh" in respuesta.data
         assert respuesta.data["usuario"]["rol"] == "CIUDADANO"
+
+    def test_login_con_correo(self, cliente, ciudadano):
+        respuesta = cliente.post(
+            f"{URL}login/",
+            {"username": "Ciudadano@Correo.com", "password": "ClaveSegura123*"},
+            format="json",
+        )
+
+        assert respuesta.status_code == 200
+        assert respuesta.data["usuario"]["username"] == "ciudadano"
+
+    def test_login_con_correo_inexistente(self, cliente, ciudadano):
+        respuesta = cliente.post(
+            f"{URL}login/",
+            {"username": "nadie@correo.com", "password": "ClaveSegura123*"},
+            format="json",
+        )
+        assert respuesta.status_code == 401
 
     def test_login_contrasena_incorrecta(self, cliente, ciudadano):
         respuesta = cliente.post(
@@ -156,6 +202,21 @@ class TestCambiarPassword:
 
     def test_requiere_token(self, cliente, db):
         assert cliente.post(self.URL_CAMBIO, {}, format="json").status_code == 401
+
+
+@pytest.mark.django_db
+class TestModeloUsuario:
+    def test_correo_vacio_se_guarda_como_nulo(self):
+        primero = CustomUser.objects.create_user(username="uno", password="x", email="")
+        segundo = CustomUser.objects.create_user(username="dos", password="x")
+        assert primero.email is None
+        assert segundo.email is None
+
+    def test_correo_se_normaliza(self):
+        usuario = CustomUser.objects.create_user(
+            username="tres", password="x", email="  Tres@Correo.COM "
+        )
+        assert usuario.email == "tres@correo.com"
 
 
 def test_str_del_usuario():

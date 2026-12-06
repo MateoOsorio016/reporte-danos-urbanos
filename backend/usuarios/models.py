@@ -3,16 +3,12 @@ from django.db import models
 
 
 class CustomUser(AbstractUser):
-    """Usuario del sistema: ciudadano que reporta o administrador que gestiona.
-
-    Hereda de AbstractUser: username, email, password, first_name,
-    last_name, date_joined, is_active, etc. ya vienen incluidos.
-    """
 
     class Rol(models.TextChoices):
         CIUDADANO = "CIUDADANO", "Ciudadano"
         ADMINISTRADOR = "ADMINISTRADOR", "Administrador"
 
+    email = models.EmailField(unique=True, null=True, blank=True)
     rol = models.CharField(max_length=20, choices=Rol.choices, default=Rol.CIUDADANO)
     telefono = models.CharField(max_length=15, blank=True)
 
@@ -25,8 +21,12 @@ class CustomUser(AbstractUser):
         ordering = ["id"]
 
     @property
-    def es_administrador(self) -> bool:
+    def es_administrador(self):
         return self.rol == self.Rol.ADMINISTRADOR or self.is_superuser
 
-    def __str__(self) -> str:
+    def save(self, *args, **kwargs):
+        self.email = self.email.strip().lower() if self.email else None
+        super().save(*args, **kwargs)
+
+    def __str__(self):
         return self.username
