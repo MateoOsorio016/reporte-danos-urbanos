@@ -1,10 +1,22 @@
 import pytest
 
 from reportes.models import Estado, Reporte
+from usuarios.models import CustomUser
 
 from .conftest import crear_foto
 
 URL = "/api/reportes/"
+
+
+def crear_reporte(ciudadano, categoria):
+    return Reporte.objects.create(
+        ciudadano=ciudadano,
+        categoria=categoria,
+        descripcion="Reporte de prueba",
+        foto="reportes/foto.jpg",
+        latitud="6.2",
+        longitud="-75.5",
+    )
 
 
 def datos_reporte(categoria, **cambios):
@@ -103,30 +115,60 @@ class TestCrearReporte:
 
 @pytest.mark.django_db
 class TestConsultarReportes:
-    def test_listado_es_publico(self, cliente, reporte):
-        respuesta = cliente.get(URL)
+    def test_listado_requiere_token(self, cliente, reporte):
+        assert cliente.get(URL).status_code == 401
+
+    def test_detalle_requiere_token(self, cliente, reporte):
+        assert cliente.get(f"{URL}{reporte.id}/").status_code == 401
+
+    def test_ciudadano_solo_ve_sus_reportes(self, cliente, reporte, categoria):
+        otro = CustomUser.objects.create_user(
+            username="otro", email="otro@correo.com", password="ClaveSegura123*"
+        )
+        crear_reporte(otro, categoria)
+        cliente.force_authenticate(otro)
+        respuesta = cliente.get(URL).data
+
+        assert respuesta["count"] == 1
+        assert respuesta["results"][0]["ciudadano"] == "otro"
+
+    def test_ciudadano_no_ve_detalle_de_otro(self, cliente, reporte):
+        otro = CustomUser.objects.create_user(
+            username="otro", email="otro@correo.com", password="ClaveSegura123*"
+        )
+        cliente.force_authenticate(otro)
+        assert cliente.get(f"{URL}{reporte.id}/").status_code == 404
+
+    def test_ciudadano_ve_detalle_propio(self, cliente, ciudadano, reporte):
+        cliente.force_authenticate(ciudadano)
+        respuesta = cliente.get(f"{URL}{reporte.id}/")
 
         assert respuesta.status_code == 200
-        assert respuesta.data["count"] == 1
-        assert respuesta.data["results"][0]["id"] == reporte.id
+        assert respuesta.data["seguimientos"] == []
 
-    def test_filtro_por_estado(self, cliente, reporte):
+    def test_admin_ve_todos(self, cliente, administrador, reporte, categoria):
+        otro = CustomUser.objects.create_user(
+            username="otro", email="otro@correo.com", password="ClaveSegura123*"
+        )
+        crear_reporte(otro, categoria)
+        cliente.force_authenticate(administrador)
+
+        assert cliente.get(URL).data["count"] == 2
+        assert cliente.get(f"{URL}{reporte.id}/").status_code == 200
+
+    def test_filtro_por_estado(self, cliente, administrador, reporte):
+        cliente.force_authenticate(administrador)
         assert cliente.get(URL, {"estado": "PENDIENTE"}).data["count"] == 1
         assert cliente.get(URL, {"estado": "RESUELTO"}).data["count"] == 0
 
-    def test_filtro_por_categoria(self, cliente, reporte, categoria):
+    def test_filtro_por_categoria(self, cliente, administrador, reporte, categoria):
+        cliente.force_authenticate(administrador)
         assert cliente.get(URL, {"categoria": categoria.id}).data["count"] == 1
 
-    def test_paginacion(self, cliente, ciudadano, categoria):
-        for numero in range(25):
-            Reporte.objects.create(
-                ciudadano=ciudadano,
-                categoria=categoria,
-                descripcion=f"Reporte de prueba {numero}",
-                foto="reportes/foto.jpg",
-                latitud="6.2",
-                longitud="-75.5",
-            )
+    def test_paginacion(self, cliente, administrador, ciudadano, categoria):
+        for _ in range(25):
+            crear_reporte(ciudadano, categoria)
+        cliente.force_authenticate(administrador)
 
         primera = cliente.get(URL).data
         segunda = cliente.get(URL, {"page": 2}).data
@@ -137,16 +179,12 @@ class TestConsultarReportes:
         assert segunda["pagina"] == 2
         assert len(segunda["results"]) == 5
 
-    def test_pagina_invalida_devuelve_la_primera(self, cliente, reporte):
+    def test_pagina_invalida_devuelve_la_primera(self, cliente, administrador, reporte):
+        cliente.force_authenticate(administrador)
         assert cliente.get(URL, {"page": "abc"}).data["pagina"] == 1
 
-    def test_detalle_incluye_seguimientos(self, cliente, reporte):
-        respuesta = cliente.get(f"{URL}{reporte.id}/")
-
-        assert respuesta.status_code == 200
-        assert respuesta.data["seguimientos"] == []
-
-    def test_detalle_inexistente(self, cliente, db):
+    def test_detalle_inexistente(self, cliente, administrador):
+        cliente.force_authenticate(administrador)
         assert cliente.get(f"{URL}999/").status_code == 404
 
     def test_mis_reportes_requiere_token(self, cliente, db):
@@ -177,7 +215,13 @@ def test_texto_de_los_modelos(reporte, administrador, categoria):
 
 
 @pytest.mark.django_db
-def test_categorias_son_publicas(cliente, categoria):
+def test_categorias_requieren_token(cliente, categoria):
+    assert cliente.get("/api/categorias/").status_code == 401
+
+
+@pytest.mark.django_db
+def test_ciudadano_ve_categorias(cliente, ciudadano, categoria):
+    cliente.force_authenticate(ciudadano)
     respuesta = cliente.get("/api/categorias/")
 
     assert respuesta.status_code == 200
