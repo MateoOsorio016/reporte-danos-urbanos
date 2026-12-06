@@ -5,12 +5,20 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from .models import CustomUser
 from .serializers import (
     CambiarPasswordSerializer,
     LoginSerializer,
     RegistroSerializer,
     UsuarioSerializer,
 )
+
+
+def buscar_username(identificador):
+    if "@" not in identificador:
+        return identificador
+    usuario = CustomUser.objects.filter(email__iexact=identificador.strip()).first()
+    return usuario.username if usuario else identificador
 
 
 class LoginView(APIView):
@@ -21,12 +29,12 @@ class LoginView(APIView):
         serializer.is_valid(raise_exception=True)
 
         usuario = authenticate(
-            username=serializer.validated_data["username"],
+            username=buscar_username(serializer.validated_data["username"]),
             password=serializer.validated_data["password"],
         )
         if usuario is None:
             return Response(
-                {"detail": "Usuario o contraseña incorrectos."},
+                {"detail": "Usuario, correo o contraseña incorrectos."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
