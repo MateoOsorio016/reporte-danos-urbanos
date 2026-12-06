@@ -127,3 +127,12 @@ SIMPLE_JWT = {
 
 # CORS: orígenes permitidos para la web (React)
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
+
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
+
+GEOCODIFICACION_ACTIVA = os.getenv("GEOCODIFICACION_ACTIVA", "False") == "True"
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
