@@ -2,7 +2,7 @@ from django.core.paginator import Paginator
 from django.db.models import Avg, Count, DurationField, ExpressionWrapper, F
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -17,12 +17,18 @@ from .serializers import (
 )
 from .servicios import TransicionInvalidaError, cambiar_estado, obtener_direccion
 
-
 REPORTES_POR_PAGINA = 20
 
 
 def consultar_reportes():
     return Reporte.objects.select_related("categoria", "ciudadano").order_by("-fecha_creacion")
+
+
+def reportes_visibles(usuario):
+    reportes = consultar_reportes()
+    if usuario.es_administrador:
+        return reportes
+    return reportes.filter(ciudadano=usuario)
 
 
 def paginar_reportes(request, reportes):
@@ -40,7 +46,7 @@ def paginar_reportes(request, reportes):
 
 
 class CategoriaListView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         categorias = Categoria.objects.all()
@@ -49,13 +55,10 @@ class CategoriaListView(APIView):
 
 
 class ReporteListCreateView(APIView):
-    def get_permissions(self):
-        if self.request.method == "POST":
-            return [IsAuthenticated()]
-        return [AllowAny()]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        reportes = consultar_reportes()
+        reportes = reportes_visibles(request.user)
 
         for filtro in ["estado", "categoria", "prioridad"]:
             valor = request.query_params.get(filtro)
@@ -75,10 +78,10 @@ class ReporteListCreateView(APIView):
 
 
 class ReporteDetailView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        reporte = get_object_or_404(consultar_reportes(), pk=pk)
+        reporte = get_object_or_404(reportes_visibles(request.user), pk=pk)
         serializer = ReporteDetalleSerializer(reporte, context={"request": request})
         return Response(serializer.data)
 
