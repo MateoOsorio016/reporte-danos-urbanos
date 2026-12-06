@@ -1,12 +1,10 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/auth/login/", TokenObtainPairView.as_view(), name="login"),
-    path("api/auth/refresh/", TokenRefreshView.as_view(), name="refresh"),
-    # TODO: path("api/", include(router.urls)),
+    path("api/auth/", include("usuarios.urls")),
+    path("api/", include("reportes.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
