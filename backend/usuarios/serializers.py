@@ -12,12 +12,19 @@ class UsuarioSerializer(serializers.ModelSerializer):
 
 
 class RegistroSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField()
     password = serializers.CharField(write_only=True, validators=[validate_password])
 
     class Meta:
         model = CustomUser
         fields = ["id", "username", "email", "first_name", "last_name", "telefono", "password"]
         read_only_fields = ["id"]
+
+    def validate_email(self, valor):
+        valor = valor.strip().lower()
+        if CustomUser.objects.filter(email__iexact=valor).exists():
+            raise serializers.ValidationError("Ya existe un usuario con este correo.")
+        return valor
 
     def create(self, validated_data):
         return CustomUser.objects.create_user(**validated_data, rol=CustomUser.Rol.CIUDADANO)

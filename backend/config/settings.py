@@ -3,6 +3,7 @@
 Los valores sensibles se leen de variables de entorno (ver .env.example)
 para no dejar secretos en el código (ISO 27001).
 """
+
 import os
 from datetime import timedelta
 from pathlib import Path
