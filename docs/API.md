@@ -17,8 +17,9 @@ Si algo cambia, se actualiza aquí primero.
 | POST | `/auth/cambiar-password/` | Autenticado | Cambia la contraseña |
 
 ```json
-// POST /auth/login/
+// POST /auth/login/  (en "username" va el usuario o el correo)
 { "username": "ciudadano", "password": "********" }
+{ "username": "ciudadano@correo.com", "password": "********" }
 
 // Respuesta 200
 {
@@ -28,7 +29,7 @@ Si algo cambia, se actualiza aquí primero.
 }
 
 // Respuesta 401 si el usuario o la contraseña no coinciden
-{ "detail": "Usuario o contraseña incorrectos." }
+{ "detail": "Usuario, correo o contraseña incorrectos." }
 ```
 
 ```json
@@ -43,7 +44,7 @@ Si algo cambia, se actualiza aquí primero.
 
 | Método | Ruta | Quién | Descripción |
 |---|---|---|---|
-| GET | `/categorias/` | Todos | Lista de categorías |
+| GET | `/categorias/` | Autenticado | Lista de categorías |
 
 ```json
 [
@@ -56,8 +57,8 @@ Si algo cambia, se actualiza aquí primero.
 
 | Método | Ruta | Quién | Descripción |
 |---|---|---|---|
-| GET | `/reportes/` | Todos | Lista (filtros: `?estado=`, `?categoria=`) |
-| GET | `/reportes/{id}/` | Todos | Detalle con historial |
+| GET | `/reportes/` | Autenticado | Lista (filtros: `?estado=`, `?categoria=`). El administrador ve todos; el ciudadano solo los suyos |
+| GET | `/reportes/{id}/` | Autenticado | Detalle con historial. Un ciudadano que pide un reporte ajeno recibe 404 |
 | POST | `/reportes/` | Ciudadano | Crear (multipart, con foto) |
 | GET | `/reportes/mis-reportes/` | Ciudadano | Reportes del usuario actual |
 | PATCH | `/reportes/{id}/estado/` | Administrador | Cambiar estado |
