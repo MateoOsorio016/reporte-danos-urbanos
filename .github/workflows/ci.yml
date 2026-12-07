@@ -76,7 +76,7 @@ jobs:
           java-version: "21"
       - name: Compilar escritorio
         working-directory: escritorio
-        run: mvn -B compile
+        run: mvn -B test-compile dependency:copy-dependencies
       - name: Analizar con SonarQube Cloud
         uses: SonarSource/sonarqube-scan-action@v8
         env:
