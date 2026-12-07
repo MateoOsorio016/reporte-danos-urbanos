@@ -8,6 +8,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,8 +20,8 @@ def env_list(nombre: str, por_defecto: str = "") -> list[str]:
     return [valor.strip() for valor in os.getenv(nombre, por_defecto).split(",") if valor.strip()]
 
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "solo-para-desarrollo-cambiar-en-produccion")
 DEBUG = os.getenv("DJANGO_DEBUG", "True") == "True"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or (get_random_secret_key() if DEBUG else "")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,10.0.2.2")
 
 INSTALLED_APPS = [
