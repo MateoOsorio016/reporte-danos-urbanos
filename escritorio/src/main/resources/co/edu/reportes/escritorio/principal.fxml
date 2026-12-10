@@ -1,10 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
 
-<!-- TODO: tabla de reportes y acciones del administrador -->
-<BorderPane xmlns:fx="http://javafx.com/fxml" style="-fx-padding: 20;">
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="co.edu.reportes.escritorio.controladores.PrincipalControlador"
+            style="-fx-padding: 20;">
+
     <top>
-        <Label text="Panel de Administración" style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+        <Label text="Panel de Administración"
+               style="-fx-font-size: 20; -fx-font-weight: bold;"/>
     </top>
+
+    <center>
+
+        <TableView fx:id="tablaReportes">
+
+            <columns>
+
+                <TableColumn fx:id="colId" text="ID"/>
+
+                <TableColumn fx:id="colCiudadano"
+                             text="Ciudadano"/>
+
+                <TableColumn fx:id="colCategoria"
+                             text="Categoría"/>
+
+                <TableColumn fx:id="colEstado"
+                             text="Estado"/>
+
+                <TableColumn fx:id="colPrioridad"
+                             text="Prioridad"/>
+
+            </columns>
+
+        </TableView>
+
+    </center>
+
 </BorderPane>
