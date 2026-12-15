@@ -1,0 +1,24 @@
+import { useEffect, useState } from 'react';
+import { fetchReports } from '../api/reportsApi';
+import type { Report } from '../domain/report';
+
+export function useReports() {
+  const [reports, setReports] = useState<Report[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchReports(undefined, controller.signal)
+      .then(setReports)
+      .catch(() => {
+        if (!controller.signal.aborted) setError('No fue posible cargar los reportes.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  return { reports, loading, error };
+}
