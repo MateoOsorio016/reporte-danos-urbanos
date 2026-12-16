@@ -12,4 +12,4 @@ public class LoginResponse {
     public String getRefresh() {
         return refresh;
     }
-}
+}mvn compile
