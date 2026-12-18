@@ -12,6 +12,28 @@ Proyecto de la materia **Calidad de Software**.
 | Escritorio | Java, JavaFX | Administrador | `escritorio/` |
 | Móvil | Kotlin, Jetpack Compose, Retrofit | Ciudadano | `movil/` |
 
+> [!WARNING]
+> ## ⚠️ IMPORTANTE: CONFIGURACIÓN DE CONEXIÓN DE LA APP MÓVIL
+>
+> La aplicación Android necesita conectarse al backend Django mediante una dirección IP.
+>
+> **La IP configurada durante el desarrollo es `192.168.1.11`.** Esta dirección corresponde al computador utilizado para las pruebas y no necesariamente funcionará en otros equipos o redes.
+>
+> Antes de ejecutar la aplicación en un celular físico:
+>
+> 1. Ejecutar `ipconfig` en Windows.
+> 2. Identificar la dirección IPv4 del adaptador Wi-Fi.
+> 3. Actualizar `SERVER_BASE_URL` en `movil/app/src/main/java/co/edu/reportes/movil/data/remote/RetrofitClient.kt`.
+> 4. Conectar el celular y el computador a la misma red Wi-Fi.
+> 5. Iniciar Django con `python manage.py runserver 0.0.0.0:8000`.
+>
+> Para el emulador de Android Studio se utiliza `10.0.2.2` en lugar de la IP local del computador.
+>
+> **No utilizar la IP `192.168.1.11` sin verificarla previamente.**
+>
+> Consulta [`movil/README.md`](movil/README.md) para conocer el procedimiento completo de configuración.
+
+
 ## Estructura del repositorio
 
 ```
