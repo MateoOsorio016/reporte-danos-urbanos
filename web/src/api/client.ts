@@ -100,3 +100,14 @@ export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> 
   if (!response.ok) throw new Error(await readError(response, `Error ${response.status} al consultar ${path}`));
   return (await response.json()) as T;
 }
+
+/** PATCH / POST / PUT autenticado con cuerpo JSON. Devuelve el JSON o lanza el mensaje de la API. */
+export async function apiSend<T>(path: string, method: 'POST' | 'PATCH' | 'PUT', body: unknown): Promise<T> {
+  const response = await apiFetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(await readError(response, `Error ${response.status} en ${path}`));
+  return (await response.json()) as T;
+}

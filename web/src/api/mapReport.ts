@@ -1,4 +1,4 @@
-import { STATUSES, type Report, type Status } from '../domain/report';
+import { PRIORITIES, STATUSES, type Priority, type Report, type ReportDetail, type Status } from '../domain/report';
 
 /** Reporte tal como lo devuelve la API (ver docs/API.md). Si la API cambia, solo se toca este archivo. */
 export interface ReportDto {
@@ -17,12 +17,30 @@ export interface ReportDto {
   fecha_creacion: string;
 }
 
+export interface SeguimientoDto {
+  id?: number;
+  estado_anterior: string;
+  estado_nuevo: string;
+  comentario: string;
+  usuario: string;
+  fecha_seguimiento?: string;
+  fecha?: string;
+}
+
+export interface ReportDetailDto extends ReportDto {
+  seguimientos?: SeguimientoDto[];
+}
+
+const toStatus = (value: string): Status => (value in STATUSES ? (value as Status) : 'PENDIENTE');
+
 export function mapReport(dto: ReportDto): Report {
   return {
     id: dto.id,
     categoryId: dto.categoria,
     categoryName: dto.categoria_nombre || `Categoría ${dto.categoria}`,
-    status: dto.estado in STATUSES ? (dto.estado as Status) : 'PENDIENTE',
+    status: toStatus(dto.estado),
+    priority: dto.prioridad && dto.prioridad in PRIORITIES ? (dto.prioridad as Priority) : 'MEDIA',
+    citizen: dto.ciudadano ?? '',
     description: dto.descripcion,
     address: dto.direccion || 'Dirección no disponible',
     // DRF serializa DecimalField como texto, por eso se convierte.
@@ -30,5 +48,18 @@ export function mapReport(dto: ReportDto): Report {
     longitude: Number(dto.longitud),
     photoUrl: dto.foto,
     createdAt: dto.fecha_creacion,
+  };
+}
+
+export function mapReportDetail(dto: ReportDetailDto): ReportDetail {
+  return {
+    ...mapReport(dto),
+    history: (dto.seguimientos ?? []).map((s) => ({
+      from: toStatus(s.estado_anterior),
+      to: toStatus(s.estado_nuevo),
+      comment: s.comentario,
+      user: s.usuario,
+      date: s.fecha_seguimiento ?? s.fecha ?? '',
+    })),
   };
 }
