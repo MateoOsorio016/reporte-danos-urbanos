@@ -1,29 +1,34 @@
-import { CATEGORIES, STATUSES, type Category, type Report, type Status } from '../domain/report';
+import { STATUSES, type Report, type Status } from '../domain/report';
 
-/** Contrato supuesto de la API. Si la API usa otros nombres, solo cambia este archivo. */
+/** Reporte tal como lo devuelve la API (ver docs/API.md). Si la API cambia, solo se toca este archivo. */
 export interface ReportDto {
   id: number;
-  category: string;
-  status: string;
-  description: string;
-  address: string | null;
-  latitude: number | string;
-  longitude: number | string;
-  photo: string | null;
-  created_at: string;
+  ciudadano?: string;
+  categoria: number;
+  categoria_nombre?: string;
+  estado: string;
+  estado_display?: string;
+  descripcion: string;
+  prioridad?: string;
+  foto: string | null;
+  latitud: number | string;
+  longitud: number | string;
+  direccion: string | null;
+  fecha_creacion: string;
 }
 
 export function mapReport(dto: ReportDto): Report {
   return {
     id: dto.id,
-    category: dto.category in CATEGORIES ? (dto.category as Category) : 'other',
-    status: dto.status in STATUSES ? (dto.status as Status) : 'pending',
-    description: dto.description,
-    address: dto.address || 'Dirección no disponible',
+    categoryId: dto.categoria,
+    categoryName: dto.categoria_nombre || `Categoría ${dto.categoria}`,
+    status: dto.estado in STATUSES ? (dto.estado as Status) : 'PENDIENTE',
+    description: dto.descripcion,
+    address: dto.direccion || 'Dirección no disponible',
     // DRF serializa DecimalField como texto, por eso se convierte.
-    latitude: Number(dto.latitude),
-    longitude: Number(dto.longitude),
-    photoUrl: dto.photo,
-    createdAt: dto.created_at,
+    latitude: Number(dto.latitud),
+    longitude: Number(dto.longitud),
+    photoUrl: dto.foto,
+    createdAt: dto.fecha_creacion,
   };
 }
