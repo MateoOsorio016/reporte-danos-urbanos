@@ -88,10 +88,10 @@ Si algo cambia, se actualiza aquí primero.
 }
 ```
 
-El listado (y `mis-reportes`) viene paginado de a 20. Se pide otra página con `?page=2`:
+El listado (y `mis-reportes`) viene paginado de a 10. Se pide otra página con `?page=2`:
 
 ```json
-{ "count": 25, "total_paginas": 2, "pagina": 1, "results": [ /* reportes */ ] }
+{ "count": 25, "total_paginas": 3, "pagina": 1, "results": [ /* reportes */ ] }
 ```
 
 ### Crear reporte (multipart/form-data)
