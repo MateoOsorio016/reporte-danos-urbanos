@@ -1,11 +1,13 @@
 package co.edu.reportes.movil.data.repository
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,90 +15,99 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
+private const val VIGENCIA_RECIENTE_MS = 2 * 60 * 1000L
+private const val VIGENCIA_RESPALDO_MS = 30 * 60 * 1000L
+private const val TIEMPO_MAXIMO_MS = 15_000L
+
 class UbicacionRepository(private val context: Context) {
 
-    @Suppress("DEPRECATION")
-    suspend fun obtenerUbicacion(): Location? =
-        suspendCancellableCoroutine { continuation ->
+    private fun tienePermiso(permiso: String): Boolean =
+        ContextCompat.checkSelfPermission(context, permiso) == PackageManager.PERMISSION_GRANTED
 
-            val permisoPreciso = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+    @SuppressLint("MissingPermission")
+    suspend fun obtenerUbicacion(): Location? = suspendCancellableCoroutine { continuation ->
 
-            val permisoAproximado = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+        val permisoPreciso = tienePermiso(Manifest.permission.ACCESS_FINE_LOCATION)
+        val permisoAproximado = tienePermiso(Manifest.permission.ACCESS_COARSE_LOCATION)
 
-            if (!permisoPreciso && !permisoAproximado) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
+        if (!permisoPreciso && !permisoAproximado) {
+            continuation.resume(null)
+            return@suspendCancellableCoroutine
+        }
 
-            val locationManager =
-                context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val gestor = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
-            val provider = when {
-                permisoPreciso &&
-                        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
-                    LocationManager.GPS_PROVIDER
+        val candidatos = buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+            add(LocationManager.NETWORK_PROVIDER)
+            if (permisoPreciso) add(LocationManager.GPS_PROVIDER)
+        }
+        val proveedores = candidatos.filter {
+            runCatching { gestor.isProviderEnabled(it) }.getOrDefault(false)
+        }
 
-                locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
-                    LocationManager.NETWORK_PROVIDER
+        if (proveedores.isEmpty()) {
+            continuation.resume(null)
+            return@suspendCancellableCoroutine
+        }
 
-                else -> null
-            }
+        val conocidas = proveedores.mapNotNull {
+            runCatching { gestor.getLastKnownLocation(it) }.getOrNull()
+        }
+        val ahora = System.currentTimeMillis()
+        val reciente = conocidas
+            .filter { ahora - it.time < VIGENCIA_RECIENTE_MS }
+            .minByOrNull { it.accuracy }
 
-            if (provider == null) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
+        if (reciente != null) {
+            continuation.resume(reciente)
+            return@suspendCancellableCoroutine
+        }
 
-            val handler = Handler(Looper.getMainLooper())
+        val respaldo = conocidas
+            .filter { ahora - it.time < VIGENCIA_RESPALDO_MS }
+            .maxByOrNull { it.time }
 
-            val listener = object : LocationListener {
+        val manejador = Handler(Looper.getMainLooper())
+        val oyentes = mutableListOf<LocationListener>()
 
+        fun terminar(resultado: Location?) {
+            manejador.removeCallbacksAndMessages(null)
+            oyentes.forEach { gestor.removeUpdates(it) }
+            oyentes.clear()
+            if (continuation.isActive) continuation.resume(resultado)
+        }
+
+        proveedores.forEach { proveedor ->
+            val oyente = object : LocationListener {
                 override fun onLocationChanged(location: Location) {
-                    if (continuation.isActive) {
-                        continuation.resume(location)
-                    }
+                    terminar(location)
                 }
 
                 override fun onProviderEnabled(provider: String) {}
 
                 override fun onProviderDisabled(provider: String) {}
 
-                @Deprecated("Deprecated by Android")
-                override fun onStatusChanged(
-                    provider: String?,
-                    status: Int,
-                    extras: Bundle?
-                ) {}
+                @Deprecated("Requerido en versiones antiguas de Android")
+                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
             }
-
-            val timeout = Runnable {
-                if (continuation.isActive) {
-                    continuation.resume(null)
-                }
-            }
-
             try {
-                locationManager.requestSingleUpdate(
-                    provider,
-                    listener,
-                    Looper.getMainLooper()
-                )
-
-                handler.postDelayed(timeout, 20_000)
-
-                continuation.invokeOnCancellation {
-                    handler.removeCallbacks(timeout)
-                    locationManager.removeUpdates(listener)
-                }
-
-            } catch (e: SecurityException) {
-                continuation.resume(null)
+                gestor.requestLocationUpdates(proveedor, 0L, 0f, oyente, Looper.getMainLooper())
+                oyentes.add(oyente)
+            } catch (e: Exception) {
+                gestor.removeUpdates(oyente)
             }
         }
+
+        if (oyentes.isEmpty()) {
+            continuation.resume(respaldo)
+            return@suspendCancellableCoroutine
+        }
+
+        manejador.postDelayed({ terminar(respaldo) }, TIEMPO_MAXIMO_MS)
+
+        continuation.invokeOnCancellation {
+            manejador.post { terminar(null) }
+        }
+    }
 }

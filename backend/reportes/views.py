@@ -17,7 +17,7 @@ from .serializers import (
 )
 from .servicios import TransicionInvalidaError, cambiar_estado, obtener_direccion
 
-REPORTES_POR_PAGINA = 20
+REPORTES_POR_PAGINA = 10
 
 
 def consultar_reportes():

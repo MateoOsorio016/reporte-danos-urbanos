@@ -5,7 +5,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
 
-    const val SERVER_BASE_URL = "http://192.168.1.11:8000/"
+    const val SERVER_BASE_URL = "https://mateosorio016.pythonanywhere.com/"
     private const val BASE_URL = "${SERVER_BASE_URL}api/"
 
     val apiService: ApiService by lazy {
