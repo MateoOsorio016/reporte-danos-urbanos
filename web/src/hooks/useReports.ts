@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SessionExpiredError } from '../api/client';
 import { fetchReports } from '../api/reportsApi';
 import type { Report } from '../domain/report';
 
@@ -9,10 +10,12 @@ export function useReports() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchReports(undefined, controller.signal)
+    fetchReports(controller.signal)
       .then(setReports)
-      .catch(() => {
-        if (!controller.signal.aborted) setError('No fue posible cargar los reportes.');
+      .catch((e) => {
+        if (!controller.signal.aborted && !(e instanceof SessionExpiredError)) {
+          setError('No fue posible cargar los reportes.');
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

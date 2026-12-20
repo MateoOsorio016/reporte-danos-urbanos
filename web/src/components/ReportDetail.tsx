@@ -1,15 +1,16 @@
-import { CATEGORIES, STATUSES, STATUS_COLORS, type Report } from '../domain/report';
+import { STATUSES, STATUS_COLORS, type Report } from '../domain/report';
 
 interface Props {
   report: Report;
+  categoryName: string;
   onClose: () => void;
 }
 
-export function ReportDetail({ report, onClose }: Props) {
+export function ReportDetail({ report, categoryName, onClose }: Props) {
   return (
     <section className="detail" data-testid="report-detail" aria-label="Detalle del reporte">
       <button type="button" data-testid="close-detail" onClick={onClose}>Cerrar</button>
-      <h2>{CATEGORIES[report.category]}</h2>
+      <h2>{categoryName}</h2>
       <span className="badge" style={{ background: STATUS_COLORS[report.status] }}>
         {STATUSES[report.status]}
       </span>
