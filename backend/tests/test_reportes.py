@@ -173,11 +173,14 @@ class TestConsultarReportes:
         primera = cliente.get(URL).data
         segunda = cliente.get(URL, {"page": 2}).data
 
+        tercera = cliente.get(URL, {"page": 3}).data
+
         assert primera["count"] == 25
-        assert primera["total_paginas"] == 2
-        assert len(primera["results"]) == 20
+        assert primera["total_paginas"] == 3
+        assert len(primera["results"]) == 10
         assert segunda["pagina"] == 2
-        assert len(segunda["results"]) == 5
+        assert len(segunda["results"]) == 10
+        assert len(tercera["results"]) == 5
 
     def test_pagina_invalida_devuelve_la_primera(self, cliente, administrador, reporte):
         cliente.force_authenticate(administrador)
