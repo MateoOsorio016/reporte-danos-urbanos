@@ -1,6 +1,5 @@
 package co.edu.reportes.movil.ui.reportes
 
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -8,9 +7,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
@@ -20,26 +22,27 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import co.edu.reportes.movil.data.model.Categoria
+import co.edu.reportes.movil.data.util.crearUriFoto
+import co.edu.reportes.movil.data.util.formatearCoordenada
+import co.edu.reportes.movil.ui.mapa.MapaUbicacion
+import co.edu.reportes.movil.data.util.leerImagen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.Manifest
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
 import co.edu.reportes.movil.data.repository.UbicacionRepository
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-
-private const val MAX_FOTO_BYTES = 5 * 1024 * 1024
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +74,8 @@ fun NuevoReporteScreen(
     var descripcion by remember { mutableStateOf("") }
     var categoriaSeleccionada by remember { mutableStateOf<Categoria?>(null) }
     var menuExpandido by remember { mutableStateOf(false) }
-    var fotoUri by remember { mutableStateOf<Uri?>(null) }
+    var fotoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var uriCamara by rememberSaveable { mutableStateOf<Uri?>(null) }
     var errorFoto by remember { mutableStateOf<String?>(null) }
 
     val solicitudPermisosUbicacion =
@@ -113,32 +117,33 @@ fun NuevoReporteScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            val tipo = context.contentResolver.getType(uri)
-            val tamano = context.contentResolver
-                .openFileDescriptor(uri, "r")
-                ?.use { it.statSize }
+            fotoUri = uri
+            errorFoto = null
+        }
+    }
 
-            when {
-                tipo !in listOf("image/jpeg", "image/png") -> {
-                    fotoUri = null
-                    errorFoto = "Selecciona una imagen JPEG o PNG."
-                }
+    val camara = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { tomada ->
+        if (tomada) {
+            fotoUri = uriCamara
+            errorFoto = null
+        }
+    }
 
-                tamano == null || tamano <= 0 -> {
-                    fotoUri = null
-                    errorFoto = "No fue posible leer la fotografía."
-                }
+    fun abrirCamara() {
+        val uri = crearUriFoto(context)
+        uriCamara = uri
+        camara.launch(uri)
+    }
 
-                tamano > MAX_FOTO_BYTES -> {
-                    fotoUri = null
-                    errorFoto = "La fotografía supera el límite de 5 MB."
-                }
-
-                else -> {
-                    fotoUri = uri
-                    errorFoto = null
-                }
-            }
+    val permisoCamara = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (concedido) {
+            abrirCamara()
+        } else {
+            errorFoto = "Debes permitir el uso de la cámara para tomar la foto."
         }
     }
 
@@ -147,17 +152,15 @@ fun NuevoReporteScreen(
         key1 = fotoUri
     ) {
         value = fotoUri?.let { uri ->
-            withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(uri)?.use {
-                    BitmapFactory.decodeStream(it)
-                }
-            }
+            withContext(Dispatchers.IO) { leerImagen(context, uri) }
         }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -236,9 +239,11 @@ fun NuevoReporteScreen(
             )
         }
 
-        if (latitud != null && longitud != null) {
-            Text("Latitud: $latitud")
-            Text("Longitud: $longitud")
+        val latitudActual = latitud
+        val longitudActual = longitud
+        if (latitudActual != null && longitudActual != null) {
+            Text("Ubicación: ${formatearCoordenada(latitudActual)}, ${formatearCoordenada(longitudActual)}")
+            MapaUbicacion(latitudActual, longitudActual)
         }
 
         if (errorUbicacion != null) {
@@ -247,17 +252,34 @@ fun NuevoReporteScreen(
 
         Text("Fotografía del daño")
 
-        Button(
-            onClick = {
-                selectorImagen.launch(
-                    PickVisualMediaRequest(
-                        ActivityResultContracts.PickVisualMedia.ImageOnly
-                    )
-                )
-            },
-            modifier = Modifier.fillMaxWidth()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(if (fotoUri == null) "Seleccionar fotografía" else "Cambiar fotografía")
+            Button(
+                onClick = {
+                    val permitido = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (permitido) abrirCamara() else permisoCamara.launch(Manifest.permission.CAMERA)
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(if (fotoUri == null) "Tomar foto" else "Tomar otra")
+            }
+            Button(
+                onClick = {
+                    selectorImagen.launch(
+                        PickVisualMediaRequest(
+                            ActivityResultContracts.PickVisualMedia.ImageOnly
+                        )
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Galería")
+            }
         }
 
         if (imagenPrevia != null) {

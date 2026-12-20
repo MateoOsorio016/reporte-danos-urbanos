@@ -5,9 +5,12 @@ import co.edu.reportes.movil.data.remote.RetrofitClient
 
 class ReporteRepository {
 
-    suspend fun obtenerMisReportes(token: String): ReporteResponse {
-        return RetrofitClient.apiService.obtenerMisReportes(
-            token = "Bearer $token"
-        )
+    suspend fun obtenerReportes(token: String, pagina: Int, todos: Boolean): ReporteResponse {
+        val autorizacion = "Bearer $token"
+        return if (todos) {
+            RetrofitClient.apiService.obtenerTodosLosReportes(autorizacion, pagina)
+        } else {
+            RetrofitClient.apiService.obtenerMisReportes(autorizacion, pagina)
+        }
     }
 }
