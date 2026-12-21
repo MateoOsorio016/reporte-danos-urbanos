@@ -1,6 +1,6 @@
 import { divIcon } from 'leaflet';
 import { MapContainer, Marker, TileLayer } from 'react-leaflet';
-import { CATEGORIES, STATUS_COLORS, type Report, type Status } from '../domain/report';
+import { STATUS_COLORS, categoryLabel, type Categoria, type Report, type Status } from '../domain/report';
 
 const DEFAULT_CENTER: [number, number] = [4.65, -74.07]; // Bogotá; ajustar a la ciudad del proyecto
 
@@ -14,22 +14,24 @@ const pinFor = (status: Status) =>
 
 interface Props {
   reports: Report[];
+  categorias: Categoria[];
   onSelect: (id: number) => void;
 }
 
-export function ReportMap({ reports, onSelect }: Props) {
+export function ReportMap({ reports, categorias, onSelect }: Props) {
+  const located = reports.filter((r) => Number.isFinite(r.latitude) && Number.isFinite(r.longitude));
   return (
     <MapContainer center={DEFAULT_CENTER} zoom={12} className="map">
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      {reports.map((report) => (
+      {located.map((report) => (
         <Marker
           key={`${report.id}-${report.status}`}
           position={[report.latitude, report.longitude]}
           icon={pinFor(report.status)}
-          title={`${CATEGORIES[report.category]} #${report.id}`}
+          title={`${categoryLabel(report, categorias)} #${report.id}`}
           eventHandlers={{ click: () => onSelect(report.id) }}
         />
       ))}
