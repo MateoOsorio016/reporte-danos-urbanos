@@ -1,0 +1,35 @@
+digraph G {
+  graph [rankdir=LR, fontname="Liberation Sans", fontsize=11, nodesep=0.35, ranksep=0.9, pad=0.2, compound=true];
+  node  [fontname="Liberation Sans", fontsize=10, shape=component, style=filled, fillcolor="#FFFFFF", color="#2A2E33"];
+  edge  [fontname="Liberation Sans", fontsize=9, color="#454B52"];
+
+  subgraph cluster_nav { label="«device» Navegador web"; style="rounded"; color="#7A828B";
+    web [label="App web\nReact + TypeScript\nLeaflet"]; }
+  subgraph cluster_pc { label="«device» Computador"; style="rounded"; color="#7A828B";
+    esc [label="App de escritorio\nJava + JavaFX (.jar)"]; }
+  subgraph cluster_cel { label="«device» Celular Android"; style="rounded"; color="#7A828B";
+    mov [label="App móvil\nKotlin + Jetpack Compose\nRetrofit (.apk)"]; }
+
+  subgraph cluster_pa { label="«execution environment» PythonAnywhere (HTTPS)"; style="rounded"; color="#2A2E33"; penwidth=1.5;
+    api [label="API REST\nDjango + Django REST Framework\nJWT (simplejwt)", fillcolor="#FFF6D6"];
+    db  [label="Base de datos\nSQLite", shape=cylinder];
+    media [label="Archivos de fotos\n/media/", shape=folder];
+    admin [label="Panel de administración\nDjango admin"];
+  }
+
+  nomi [label="Nominatim\n(OpenStreetMap)", shape=box3d];
+  tiles [label="Mapas\nOpenStreetMap", shape=box3d];
+
+  subgraph cluster_ci { label="Calidad e integración continua"; style="rounded,dashed"; color="#7A828B";
+    gh [label="GitHub\nrepositorio + Actions", shape=box3d];
+    sonar [label="SonarQube Cloud", shape=box3d];
+  }
+
+  web -> api [label="HTTPS / JSON\nBearer JWT"];
+  esc -> api [label="HTTPS / JSON\nBearer JWT"];
+  mov -> api [label="HTTPS / JSON + multipart\nBearer JWT"];
+  api -> db; api -> media; admin -> db;
+  api -> nomi [label="geocodificación\ninversa"];
+  web -> tiles [style=dashed]; mov -> tiles [style=dashed];
+  gh -> sonar [label="análisis", style=dashed];
+}

@@ -1,0 +1,13 @@
+digraph G {
+  graph [rankdir=TB, fontname="Liberation Sans", fontsize=11, nodesep=0.3, ranksep=0.35, pad=0.2];
+  node  [fontname="Liberation Sans", fontsize=10, shape=tab, style=filled, fillcolor="#FFFFFF", color="#2A2E33", width=2.6];
+  edge  [color="#454B52", arrowhead=vee];
+  urls  [label="«package» config/urls.py\nusuarios/urls.py · reportes/urls.py"];
+  views [label="«package» views.py\nAPIView: Login, Registro, Perfil,\nReportes, Detalle, Estado, Prioridad, Estadísticas"];
+  perm  [label="«package» permissions.py\nEsAdministrador", fillcolor="#F2F2F2"];
+  ser   [label="«package» serializers.py\nvalidación de entrada y salida"];
+  serv  [label="«package» servicios.py\ntransiciones de estado, seguimiento,\ngeocodificación"];
+  mod   [label="«package» models.py\nCustomUser · Categoria · Reporte · Seguimiento"];
+  db    [label="Base de datos (ORM de Django)", shape=cylinder, width=2.0];
+  urls -> views; views -> perm [style=dashed, label=" usa", fontsize=9]; views -> ser; views -> serv; ser -> mod; serv -> mod; mod -> db;
+}
