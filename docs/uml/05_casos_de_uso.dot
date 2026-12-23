@@ -1,0 +1,34 @@
+digraph G {
+  graph [rankdir=LR, fontname="Liberation Sans", pad=0.2, nodesep=0.18, ranksep=1.0, newrank=true];
+  node  [fontname="Liberation Sans", fontsize=10];
+  edge  [fontname="Liberation Sans", fontsize=8, color="#454B52", arrowhead=none];
+  ciu [label="«actor»\nCiudadano", shape=box, style="rounded,filled", fillcolor="#FFF6D6", color="#2A2E33", fontsize=11];
+  adm [label="«actor»\nAdministrador", shape=box, style="rounded,filled", fillcolor="#FFF6D6", color="#2A2E33", fontsize=11];
+  nom [label="«sistema externo»\nNominatim", shape=box, style=rounded, fontsize=9, color="#7A828B"];
+  subgraph cluster_s { label="Sistema de reporte de daños urbanos"; style=rounded; color="#2A2E33";
+    node [shape=ellipse, style=filled, fillcolor="#FFFFFF", color="#2A2E33"];
+    uc1 [label="Registrarse"];
+    uc3 [label="Crear reporte"];
+    uc4 [label="Consultar mis reportes"];
+    uc2 [label="Iniciar sesión\n(usuario o correo)"];
+    uc5 [label="Ver detalle y seguimiento"];
+    uc6 [label="Consultar todos los\nreportes y filtrarlos"];
+    uc7 [label="Cambiar estado\ncon comentario"];
+    uc8 [label="Cambiar prioridad"];
+    uc9 [label="Ver estadísticas"];
+    uc10 [label="Gestionar categorías\ny usuarios"];
+    uc3a [label="Adjuntar foto"];
+    uc3b [label="Obtener ubicación GPS"];
+    uc3c [label="Obtener dirección"];
+  }
+  {rank=same; uc1; uc3; uc4; uc2; uc5; uc6; uc7; uc8; uc9; uc10;}
+  {rank=same; uc3a; uc3b; uc3c;}
+  ciu -> uc1; ciu -> uc3; ciu -> uc4; ciu -> uc2; ciu -> uc5;
+  ciu -> uc6 [style=invis]; ciu -> uc7 [style=invis]; ciu -> uc8 [style=invis]; ciu -> uc9 [style=invis]; ciu -> uc10 [style=invis];
+  uc3 -> uc3a [style=dashed, arrowhead=vee, label="«include»"];
+  uc3 -> uc3b [style=dashed, arrowhead=vee, label="«include»"];
+  uc3 -> uc3c [style=dashed, arrowhead=vee, label="«include»"];
+  uc3c -> nom;
+  uc2 -> adm; uc5 -> adm; uc6 -> adm; uc7 -> adm; uc8 -> adm; uc9 -> adm; uc10 -> adm;
+  uc3a -> adm [style=invis]; nom -> adm [style=invis];
+}

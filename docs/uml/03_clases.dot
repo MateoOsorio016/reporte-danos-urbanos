@@ -1,0 +1,41 @@
+digraph G {
+  graph [rankdir=LR, fontname="Liberation Sans", pad=0.2, nodesep=0.6, ranksep=1.1];
+  node  [fontname="Liberation Sans", fontsize=10, shape=plaintext];
+  edge  [fontname="Liberation Sans", fontsize=9, color="#454B52"];
+
+  user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#2A2E33">
+    <TR><TD BGCOLOR="#FFF6D6"><B>CustomUser</B><BR/><FONT POINT-SIZE="8">(AbstractUser)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">- username: str<BR/>- email: str «único»<BR/>- rol: Rol<BR/>- telefono: str<BR/>- password: hash</TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ es_administrador(): bool<BR/>+ save()</TD></TR></TABLE>>];
+
+  cat [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#2A2E33">
+    <TR><TD BGCOLOR="#FFF6D6"><B>Categoria</B></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">- nombre: str «único»<BR/>- descripcion: str</TD></TR></TABLE>>];
+
+  rep [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#2A2E33">
+    <TR><TD BGCOLOR="#FFF6D6"><B>Reporte</B></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">- descripcion: str (10 a 500)<BR/>- foto: imagen (JPG/PNG, máx. 5 MB)<BR/>- latitud: decimal(9,6) [-90, 90]<BR/>- longitud: decimal(9,6) [-180, 180]<BR/>- direccion: str<BR/>- estado: Estado = PENDIENTE<BR/>- prioridad: Prioridad = MEDIA<BR/>- fecha_creacion: datetime<BR/>- fecha_actualizacion: datetime</TD></TR></TABLE>>];
+
+  seg [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#2A2E33">
+    <TR><TD BGCOLOR="#FFF6D6"><B>Seguimiento</B></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">- estado_anterior: Estado<BR/>- estado_nuevo: Estado<BR/>- comentario: str (máx. 300)<BR/>- fecha_seguimiento: datetime</TD></TR></TABLE>>];
+
+  rol [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#7A828B">
+    <TR><TD><FONT POINT-SIZE="8">«enumeration»</FONT><BR/><B>Rol</B></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">CIUDADANO<BR/>ADMINISTRADOR</TD></TR></TABLE>>];
+  est [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#7A828B">
+    <TR><TD><FONT POINT-SIZE="8">«enumeration»</FONT><BR/><B>Estado</B></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">PENDIENTE<BR/>EN_REVISION<BR/>EN_PROCESO<BR/>RESUELTO<BR/>RECHAZADO</TD></TR></TABLE>>];
+  pri [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#7A828B">
+    <TR><TD><FONT POINT-SIZE="8">«enumeration»</FONT><BR/><B>Prioridad</B></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT">BAJA<BR/>MEDIA<BR/>ALTA</TD></TR></TABLE>>];
+
+  user -> rep [arrowhead=none, taillabel="1", headlabel="0..*", label="reporta\n(PROTECT)"];
+  cat  -> rep [arrowhead=none, taillabel="1", headlabel="0..*", label="clasifica\n(PROTECT)"];
+  rep  -> seg [arrowtail=diamond, dir=back, arrowhead=none, taillabel="1", headlabel="0..*", label="historial\n(CASCADE)"];
+  user -> seg [arrowhead=none, taillabel="1", headlabel="0..*", label="registra\n(PROTECT)", constraint=false];
+  user -> rol [style=dashed, arrowhead=vee, label="usa"];
+  rep -> est [style=dashed, arrowhead=vee]; rep -> pri [style=dashed, arrowhead=vee];
+  {rank=same; user; cat;}
+  {rank=same; est; pri;}
+}
