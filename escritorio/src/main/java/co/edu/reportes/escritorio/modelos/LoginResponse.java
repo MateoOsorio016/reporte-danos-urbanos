@@ -4,6 +4,7 @@ public class LoginResponse {
 
     private String access;
     private String refresh;
+    private Usuario usuario;
 
     public String getAccess() {
         return access;
@@ -12,4 +13,32 @@ public class LoginResponse {
     public String getRefresh() {
         return refresh;
     }
-}mvn compile
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public static class Usuario {
+
+        private int id;
+        private String username;
+        private String email;
+        private String rol;
+
+        public int getId() {
+            return id;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public String getRol() {
+            return rol;
+        }
+    }
+}

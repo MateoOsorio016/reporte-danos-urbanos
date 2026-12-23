@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="co.edu.reportes.escritorio.controladores.LoginControlador"
+      alignment="CENTER"
+      spacing="15"
+      prefWidth="450"
+      prefHeight="400">
+
+    <padding>
+        <Insets top="30" right="40" bottom="30" left="40"/>
+    </padding>
+
+    <Label text="Reporte de Daños Urbanos"
+           style="-fx-font-size: 22; -fx-font-weight: bold;"/>
+
+    <Label text="Inicio de sesión - Administrador"
+           style="-fx-font-size: 15;"/>
+
+    <TextField fx:id="campoUsuario"
+               promptText="Usuario"
+               maxWidth="300"/>
+
+    <PasswordField fx:id="campoPassword"
+                   promptText="Contraseña"
+                   maxWidth="300"/>
+
+    <Button text="Iniciar sesión"
+            onAction="#iniciarSesion"
+            maxWidth="300"/>
+
+    <Label fx:id="mensajeError"
+           textFill="red"/>
+
+</VBox>
