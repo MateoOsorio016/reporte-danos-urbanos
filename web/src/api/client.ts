@@ -1,5 +1,5 @@
 import { API_URL } from './config';
-import { clearSession, getSession, saveSession, type Session } from './session';
+import { clearSession, esToken, getSession, saveSession, validarSesion, type Session } from './session';
 
 /** Error que indica que la sesión ya no es válida y hay que volver a iniciar sesión. */
 export class SessionExpiredError extends Error {
@@ -40,7 +40,7 @@ export async function login(username: string, password: string): Promise<Session
   if (!response.ok) {
     throw new Error(await readError(response, `Error ${response.status} al iniciar sesión`));
   }
-  const session = (await response.json()) as Session;
+  const session = validarSesion(await response.json());
   saveSession(session);
   return session;
 }
@@ -59,8 +59,10 @@ async function refreshAccess(): Promise<string | null> {
     body: JSON.stringify({ refresh: session.refresh }),
   });
   if (!response.ok) return null;
-  const body = (await response.json()) as { access: string; refresh?: string };
-  saveSession({ ...session, access: body.access, refresh: body.refresh ?? session.refresh });
+  const body = (await response.json()) as { access?: unknown; refresh?: unknown };
+  if (!esToken(body?.access)) return null;
+  const refresh = esToken(body.refresh) ? body.refresh : session.refresh;
+  saveSession({ ...session, access: body.access, refresh });
   return body.access;
 }
 
