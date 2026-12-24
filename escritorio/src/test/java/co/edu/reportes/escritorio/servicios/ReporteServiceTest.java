@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,14 +25,11 @@ class ReporteServiceTest {
 
     @BeforeEach
     void preparar() throws IOException {
-
         SesionUsuario.iniciar("token-prueba", "admin");
 
         servidor = HttpServer.create(
-                new InetSocketAddress("127.0.0.1", 0),
-                0
+                new InetSocketAddress("127.0.0.1", 0), 0
         );
-
         servidor.start();
 
         baseUrl = "http://127.0.0.1:"
@@ -46,15 +45,37 @@ class ReporteServiceTest {
         }
     }
 
+    private ReporteService crearServicio() {
+        return new ReporteService(
+                HttpClient.newHttpClient(), baseUrl
+        );
+    }
+
+    private void responder(
+            com.sun.net.httpserver.HttpExchange intercambio,
+            int codigo,
+            String contenido
+    ) throws IOException {
+
+        byte[] datos = contenido.getBytes(StandardCharsets.UTF_8);
+
+        intercambio.getResponseHeaders().add(
+                "Content-Type", "application/json"
+        );
+
+        intercambio.sendResponseHeaders(codigo, datos.length);
+
+        try (var salida = intercambio.getResponseBody()) {
+            salida.write(datos);
+        }
+    }
+
     @Test
     void obtieneReportesRealesDelJson() throws Exception {
 
         servidor.createContext("/reportes/", intercambio -> {
-
             String token = intercambio.getRequestHeaders()
                     .getFirst("Authorization");
-
-            String respuesta;
 
             if (!"Bearer token-prueba".equals(token)) {
                 intercambio.sendResponseHeaders(401, -1);
@@ -62,7 +83,7 @@ class ReporteServiceTest {
                 return;
             }
 
-            respuesta = """
+            responder(intercambio, 200, """
                     {
                       "count": 1,
                       "total_paginas": 1,
@@ -78,30 +99,10 @@ class ReporteServiceTest {
                         }
                       ]
                     }
-                    """;
-
-            byte[] datos = respuesta.getBytes(
-                    java.nio.charset.StandardCharsets.UTF_8
-            );
-
-            intercambio.getResponseHeaders().add(
-                    "Content-Type",
-                    "application/json"
-            );
-
-            intercambio.sendResponseHeaders(200, datos.length);
-
-            try (var salida = intercambio.getResponseBody()) {
-                salida.write(datos);
-            }
+                    """);
         });
 
-        ReporteService servicio = new ReporteService(
-                HttpClient.newHttpClient(),
-                baseUrl
-        );
-
-        List<Reporte> reportes = servicio.obtenerReportes();
+        List<Reporte> reportes = crearServicio().obtenerReportes();
 
         assertEquals(1, reportes.size());
 
@@ -117,22 +118,136 @@ class ReporteServiceTest {
 
     @Test
     void rechazaConsultaSinSesion() {
-
         SesionUsuario.cerrarSesion();
-
-        ReporteService servicio = new ReporteService(
-                HttpClient.newHttpClient(),
-                baseUrl
-        );
 
         IOException error = assertThrows(
                 IOException.class,
-                servicio::obtenerReportes
+                () -> crearServicio().obtenerReportes()
         );
 
         assertEquals(
                 "No existe una sesión activa.",
                 error.getMessage()
         );
+    }
+
+    @Test
+    void rechazaSesionExpirada() {
+        servidor.createContext("/reportes/", intercambio -> {
+            intercambio.sendResponseHeaders(401, -1);
+            intercambio.close();
+        });
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().obtenerReportes()
+        );
+
+        assertEquals("La sesión ha expirado.", error.getMessage());
+    }
+
+    @Test
+    void rechazaUsuarioSinPermisos() {
+        servidor.createContext("/reportes/", intercambio -> {
+            intercambio.sendResponseHeaders(403, -1);
+            intercambio.close();
+        });
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().obtenerReportes()
+        );
+
+        assertEquals(
+                "No tienes permisos para consultar reportes.",
+                error.getMessage()
+        );
+    }
+
+    @Test
+    void controlaErrorHttp500() {
+        servidor.createContext("/reportes/", intercambio -> {
+            intercambio.sendResponseHeaders(500, -1);
+            intercambio.close();
+        });
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().obtenerReportes()
+        );
+
+        assertEquals("Error HTTP: 500", error.getMessage());
+    }
+
+    @Test
+    void rechazaJsonInvalido() {
+        servidor.createContext("/reportes/", intercambio ->
+                responder(intercambio, 200, "{json incorrecto")
+        );
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().obtenerReportes()
+        );
+
+        assertEquals(
+                "Respuesta JSON inválida.",
+                error.getMessage()
+        );
+    }
+
+    @Test
+    void devuelveListaVacia() throws Exception {
+        servidor.createContext("/reportes/", intercambio ->
+                responder(intercambio, 200, """
+                        {
+                          "total_paginas": 0,
+                          "results": []
+                        }
+                        """)
+        );
+
+        List<Reporte> reportes = crearServicio().obtenerReportes();
+
+        assertTrue(reportes.isEmpty());
+    }
+
+    @Test
+    void obtieneReportesDeVariasPaginas() throws Exception {
+
+        AtomicInteger peticiones = new AtomicInteger();
+
+        servidor.createContext("/reportes/", intercambio -> {
+            peticiones.incrementAndGet();
+
+            String consulta = intercambio.getRequestURI().getQuery();
+
+            int pagina = Integer.parseInt(
+                    consulta.replace("page=", "")
+            );
+
+            responder(intercambio, 200, """
+                    {
+                      "total_paginas": 2,
+                      "results": [
+                        {
+                          "id": %d,
+                          "ciudadano": "alex",
+                          "categoria_nombre": "Vías",
+                          "descripcion": "Daño urbano",
+                          "estado": "PENDIENTE",
+                          "prioridad": "MEDIA"
+                        }
+                      ]
+                    }
+                    """.formatted(pagina));
+        });
+
+        List<Reporte> reportes = crearServicio().obtenerReportes();
+
+        assertEquals(2, reportes.size());
+        assertEquals(1, reportes.get(0).getId());
+        assertEquals(2, reportes.get(1).getId());
+        assertEquals(2, peticiones.get());
     }
 }
