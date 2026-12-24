@@ -42,9 +42,7 @@ public class ReporteService {
         String token = SesionUsuario.getAccessToken();
 
         if (token == null || token.isBlank()) {
-            throw new IOException(
-                    "No existe una sesión activa."
-            );
+            throw new IOException("No existe una sesión activa.");
         }
 
         List<Reporte> reportes = new ArrayList<>();
@@ -69,9 +67,7 @@ public class ReporteService {
             );
 
             if (respuesta.statusCode() == 401) {
-                throw new IOException(
-                        "La sesión ha expirado."
-                );
+                throw new IOException("La sesión ha expirado.");
             }
 
             if (respuesta.statusCode() == 403) {
@@ -114,8 +110,7 @@ public class ReporteService {
 
             } catch (RuntimeException e) {
                 throw new IOException(
-                        "Respuesta JSON inválida.",
-                        e
+                        "Respuesta JSON inválida.", e
                 );
             }
 
@@ -124,5 +119,77 @@ public class ReporteService {
         } while (pagina <= totalPaginas);
 
         return reportes;
+    }
+
+    public void cambiarEstado(
+            int reporteId,
+            String nuevoEstado,
+            String comentario
+    ) throws IOException, InterruptedException {
+
+        String token = SesionUsuario.getAccessToken();
+
+        if (token == null || token.isBlank()) {
+            throw new IOException("No existe una sesión activa.");
+        }
+
+        if (reporteId <= 0) {
+            throw new IllegalArgumentException(
+                    "El identificador del reporte no es válido."
+            );
+        }
+
+        if (nuevoEstado == null || nuevoEstado.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Debes seleccionar un estado."
+            );
+        }
+
+        JsonObject datos = new JsonObject();
+        datos.addProperty("estado", nuevoEstado);
+        datos.addProperty(
+                "comentario",
+                comentario == null ? "" : comentario
+        );
+
+        HttpRequest solicitud = HttpRequest.newBuilder()
+                .uri(URI.create(
+                        baseUrl + "/reportes/" + reporteId + "/estado/"
+                ))
+                .timeout(Duration.ofSeconds(20))
+                .header("Authorization", "Bearer " + token)
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json")
+                .method(
+                        "PATCH",
+                        HttpRequest.BodyPublishers.ofString(datos.toString())
+                )
+                .build();
+
+        HttpResponse<String> respuesta = cliente.send(
+                solicitud,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        switch (respuesta.statusCode()) {
+            case 200 -> {
+                return;
+            }
+            case 400 -> throw new IOException(
+                    "El cambio de estado no es válido."
+            );
+            case 401 -> throw new IOException(
+                    "La sesión ha expirado."
+            );
+            case 403 -> throw new IOException(
+                    "No tienes permisos para modificar reportes."
+            );
+            case 404 -> throw new IOException(
+                    "El reporte no existe."
+            );
+            default -> throw new IOException(
+                    "Error HTTP: " + respuesta.statusCode()
+            );
+        }
     }
 }

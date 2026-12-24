@@ -13,6 +13,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import co.edu.reportes.escritorio.modelos.Reporte;
@@ -30,6 +31,7 @@ class ReporteServiceTest {
         servidor = HttpServer.create(
                 new InetSocketAddress("127.0.0.1", 0), 0
         );
+
         servidor.start();
 
         baseUrl = "http://127.0.0.1:"
@@ -47,12 +49,13 @@ class ReporteServiceTest {
 
     private ReporteService crearServicio() {
         return new ReporteService(
-                HttpClient.newHttpClient(), baseUrl
+                HttpClient.newHttpClient(),
+                baseUrl
         );
     }
 
     private void responder(
-            com.sun.net.httpserver.HttpExchange intercambio,
+            HttpExchange intercambio,
             int codigo,
             String contenido
     ) throws IOException {
@@ -70,10 +73,13 @@ class ReporteServiceTest {
         }
     }
 
+    // PRUEBAS DE CONSULTA DE REPORTES
+
     @Test
     void obtieneReportesRealesDelJson() throws Exception {
 
         servidor.createContext("/reportes/", intercambio -> {
+
             String token = intercambio.getRequestHeaders()
                     .getFirst("Authorization");
 
@@ -118,6 +124,7 @@ class ReporteServiceTest {
 
     @Test
     void rechazaConsultaSinSesion() {
+
         SesionUsuario.cerrarSesion();
 
         IOException error = assertThrows(
@@ -133,6 +140,7 @@ class ReporteServiceTest {
 
     @Test
     void rechazaSesionExpirada() {
+
         servidor.createContext("/reportes/", intercambio -> {
             intercambio.sendResponseHeaders(401, -1);
             intercambio.close();
@@ -143,11 +151,15 @@ class ReporteServiceTest {
                 () -> crearServicio().obtenerReportes()
         );
 
-        assertEquals("La sesión ha expirado.", error.getMessage());
+        assertEquals(
+                "La sesión ha expirado.",
+                error.getMessage()
+        );
     }
 
     @Test
     void rechazaUsuarioSinPermisos() {
+
         servidor.createContext("/reportes/", intercambio -> {
             intercambio.sendResponseHeaders(403, -1);
             intercambio.close();
@@ -166,6 +178,7 @@ class ReporteServiceTest {
 
     @Test
     void controlaErrorHttp500() {
+
         servidor.createContext("/reportes/", intercambio -> {
             intercambio.sendResponseHeaders(500, -1);
             intercambio.close();
@@ -176,11 +189,15 @@ class ReporteServiceTest {
                 () -> crearServicio().obtenerReportes()
         );
 
-        assertEquals("Error HTTP: 500", error.getMessage());
+        assertEquals(
+                "Error HTTP: 500",
+                error.getMessage()
+        );
     }
 
     @Test
     void rechazaJsonInvalido() {
+
         servidor.createContext("/reportes/", intercambio ->
                 responder(intercambio, 200, "{json incorrecto")
         );
@@ -198,6 +215,7 @@ class ReporteServiceTest {
 
     @Test
     void devuelveListaVacia() throws Exception {
+
         servidor.createContext("/reportes/", intercambio ->
                 responder(intercambio, 200, """
                         {
@@ -218,6 +236,7 @@ class ReporteServiceTest {
         AtomicInteger peticiones = new AtomicInteger();
 
         servidor.createContext("/reportes/", intercambio -> {
+
             peticiones.incrementAndGet();
 
             String consulta = intercambio.getRequestURI().getQuery();
@@ -249,5 +268,148 @@ class ReporteServiceTest {
         assertEquals(1, reportes.get(0).getId());
         assertEquals(2, reportes.get(1).getId());
         assertEquals(2, peticiones.get());
+    }
+
+    // PRUEBAS DE CAMBIO DE ESTADO
+
+    @Test
+    void cambiaEstadoCorrectamente() throws Exception {
+
+        AtomicInteger peticiones = new AtomicInteger();
+
+        servidor.createContext("/reportes/15/estado/", intercambio -> {
+
+            peticiones.incrementAndGet();
+
+            String metodo = intercambio.getRequestMethod();
+            String token = intercambio.getRequestHeaders()
+                    .getFirst("Authorization");
+
+            String cuerpo = new String(
+                    intercambio.getRequestBody().readAllBytes(),
+                    StandardCharsets.UTF_8
+            );
+
+            if (!"PATCH".equals(metodo)
+                    || !"Bearer token-prueba".equals(token)
+                    || !cuerpo.contains("\"estado\":\"EN_REVISION\"")
+                    || !cuerpo.contains("\"comentario\":\"En revisión\"")) {
+
+                responder(intercambio, 400, "{}");
+                return;
+            }
+
+            responder(intercambio, 200, "{}");
+        });
+
+        assertDoesNotThrow(() ->
+                crearServicio().cambiarEstado(
+                        15, "EN_REVISION", "En revisión"
+                )
+        );
+
+        assertEquals(1, peticiones.get());
+    }
+
+    @Test
+    void rechazaCambioSinSesion() {
+
+        SesionUsuario.cerrarSesion();
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().cambiarEstado(
+                        15, "EN_REVISION", ""
+                )
+        );
+
+        assertEquals(
+                "No existe una sesión activa.",
+                error.getMessage()
+        );
+    }
+
+    @Test
+    void rechazaCambioEstadoInvalido() {
+
+        servidor.createContext("/reportes/15/estado/", intercambio -> {
+            intercambio.sendResponseHeaders(400, -1);
+            intercambio.close();
+        });
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().cambiarEstado(
+                        15, "RESUELTO", ""
+                )
+        );
+
+        assertEquals(
+                "El cambio de estado no es válido.",
+                error.getMessage()
+        );
+    }
+
+    @Test
+    void rechazaCambioConSesionExpirada() {
+
+        servidor.createContext("/reportes/15/estado/", intercambio -> {
+            intercambio.sendResponseHeaders(401, -1);
+            intercambio.close();
+        });
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().cambiarEstado(
+                        15, "EN_REVISION", ""
+                )
+        );
+
+        assertEquals(
+                "La sesión ha expirado.",
+                error.getMessage()
+        );
+    }
+
+    @Test
+    void rechazaCambioSinPermisos() {
+
+        servidor.createContext("/reportes/15/estado/", intercambio -> {
+            intercambio.sendResponseHeaders(403, -1);
+            intercambio.close();
+        });
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().cambiarEstado(
+                        15, "EN_REVISION", ""
+                )
+        );
+
+        assertEquals(
+                "No tienes permisos para modificar reportes.",
+                error.getMessage()
+        );
+    }
+
+    @Test
+    void rechazaCambioReporteInexistente() {
+
+        servidor.createContext("/reportes/15/estado/", intercambio -> {
+            intercambio.sendResponseHeaders(404, -1);
+            intercambio.close();
+        });
+
+        IOException error = assertThrows(
+                IOException.class,
+                () -> crearServicio().cambiarEstado(
+                        15, "EN_REVISION", ""
+                )
+        );
+
+        assertEquals(
+                "El reporte no existe.",
+                error.getMessage()
+        );
     }
 }
