@@ -9,9 +9,19 @@ public class App extends Application {
 
     @Override
     public void start(Stage ventana) throws Exception {
-        FXMLLoader cargador = new FXMLLoader(App.class.getResource("principal.fxml"));
-        ventana.setTitle("Panel de Administración - Reporte de Daños Urbanos");
-        ventana.setScene(new Scene(cargador.load(), 900, 600));
+
+        FXMLLoader cargador = new FXMLLoader(
+                App.class.getResource("login.fxml")
+        );
+
+        ventana.setTitle(
+                "Inicio de sesión - Reporte de Daños Urbanos"
+        );
+
+        ventana.setScene(
+                new Scene(cargador.load(), 450, 400)
+        );
+
         ventana.show();
     }
 
