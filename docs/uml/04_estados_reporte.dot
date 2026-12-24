@@ -1,0 +1,20 @@
+digraph G {
+  graph [rankdir=LR, fontname="Liberation Sans", pad=0.2, nodesep=0.5, ranksep=0.7];
+  node  [fontname="Liberation Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#2A2E33"];
+  edge  [fontname="Liberation Sans", fontsize=9, color="#454B52"];
+  ini [shape=circle, width=0.18, label="", style=filled, fillcolor="#1E2226"];
+  fin1 [shape=doublecircle, width=0.14, label="", style=filled, fillcolor="#1E2226"];
+  fin2 [shape=doublecircle, width=0.14, label="", style=filled, fillcolor="#1E2226"];
+  P [label="Pendiente", color="#7A828B"];
+  R [label="En revisión", color="#2F6DAE"];
+  E [label="En proceso", color="#C9711A"];
+  S [label="Resuelto", color="#2E8551", penwidth=1.6];
+  X [label="Rechazado", color="#B3261E", penwidth=1.6];
+  ini -> P [label="ciudadano crea\nel reporte"];
+  P -> R [label="admin revisa"];
+  P -> X [label="admin rechaza"];
+  R -> E [label="se asigna\nla reparación"];
+  R -> X [label="admin rechaza"];
+  E -> S [label="se repara"];
+  S -> fin1; X -> fin2;
+}
