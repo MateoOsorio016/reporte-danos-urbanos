@@ -69,14 +69,6 @@ public class AuthService {
         );
     }
 
-    public void probarConexion() {
-        System.out.println(
-                "URL API: "
-                + ApiConfig.BASE_URL
-                + "/auth/login/"
-        );
-    }
-
     private record Credenciales(
             String username,
             String password

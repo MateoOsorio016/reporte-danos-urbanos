@@ -1,19 +1,19 @@
 package co.edu.reportes.escritorio.controladores;
 
-import java.util.List;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
+import co.edu.reportes.escritorio.modelos.Reporte;
+import co.edu.reportes.escritorio.servicios.ReporteService;
+
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
-
-import co.edu.reportes.escritorio.modelos.Reporte;
-import co.edu.reportes.escritorio.servicios.ReporteService;
 
 public class PrincipalControlador implements Initializable {
 
@@ -34,6 +34,8 @@ public class PrincipalControlador implements Initializable {
 
     @FXML
     private TableColumn<Reporte, String> colPrioridad;
+
+    private final ReporteService reporteService = new ReporteService();
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -58,15 +60,53 @@ public class PrincipalControlador implements Initializable {
 
     private void cargarDatos() {
 
-        ReporteService servicio = new ReporteService();
+        tablaReportes.setPlaceholder(
+                new javafx.scene.control.Label(
+                        "Cargando reportes..."
+                )
+        );
 
-        List<Reporte> reportes = servicio.obtenerReportes();
+        Task<List<Reporte>> tarea = new Task<>() {
 
-        System.out.println("Reportes encontrados: " + reportes.size());
+            @Override
+            protected List<Reporte> call() throws Exception {
+                return reporteService.obtenerReportes();
+            }
+        };
 
-        ObservableList<Reporte> datos =
-                FXCollections.observableArrayList(reportes);
+        tarea.setOnSucceeded(event -> {
 
-        tablaReportes.setItems(datos);
+            List<Reporte> reportes = tarea.getValue();
+
+            tablaReportes.setItems(
+                    FXCollections.observableArrayList(reportes)
+            );
+
+            if (reportes.isEmpty()) {
+                tablaReportes.setPlaceholder(
+                        new javafx.scene.control.Label(
+                                "No hay reportes disponibles."
+                        )
+                );
+            }
+        });
+
+        tarea.setOnFailed(event -> {
+
+            Throwable error = tarea.getException();
+
+            String mensaje = error != null
+                    && error.getMessage() != null
+                    ? error.getMessage()
+                    : "No fue posible cargar los reportes.";
+
+            tablaReportes.setPlaceholder(
+                    new javafx.scene.control.Label(mensaje)
+            );
+        });
+
+        Thread hilo = new Thread(tarea);
+        hilo.setDaemon(true);
+        hilo.start();
     }
 }
