@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.Button?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="co.edu.reportes.escritorio.controladores.PrincipalControlador"
@@ -15,29 +20,43 @@
     </top>
 
     <center>
-
         <TableView fx:id="tablaReportes">
-
             <columns>
-
                 <TableColumn fx:id="colId" text="ID"/>
-
-                <TableColumn fx:id="colCiudadano"
-                             text="Ciudadano"/>
-
-                <TableColumn fx:id="colCategoria"
-                             text="Categoría"/>
-
-                <TableColumn fx:id="colEstado"
-                             text="Estado"/>
-
-                <TableColumn fx:id="colPrioridad"
-                             text="Prioridad"/>
-
+                <TableColumn fx:id="colCiudadano" text="Ciudadano"/>
+                <TableColumn fx:id="colCategoria" text="Categoría"/>
+                <TableColumn fx:id="colEstado" text="Estado"/>
+                <TableColumn fx:id="colPrioridad" text="Prioridad"/>
             </columns>
-
         </TableView>
-
     </center>
+
+    <bottom>
+        <VBox spacing="10" style="-fx-padding: 15 0 0 0;">
+
+            <Label text="Gestión de estado del reporte"
+                   style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+
+            <HBox spacing="10">
+                <Label text="Nuevo estado:"/>
+                <ComboBox fx:id="comboEstado"
+                          promptText="Seleccione un estado"
+                          prefWidth="200"/>
+            </HBox>
+
+            <TextArea fx:id="txtComentario"
+                      promptText="Comentario administrativo (opcional)"
+                      prefRowCount="2"
+                      wrapText="true"/>
+
+            <Button fx:id="btnActualizarEstado"
+                    text="Actualizar estado"
+                    onAction="#actualizarEstado"/>
+
+            <Label fx:id="lblMensaje"
+                   wrapText="true"/>
+
+        </VBox>
+    </bottom>
 
 </BorderPane>
