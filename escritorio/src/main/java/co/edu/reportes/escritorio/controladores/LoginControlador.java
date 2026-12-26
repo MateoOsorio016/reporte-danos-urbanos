@@ -6,6 +6,9 @@ import co.edu.reportes.escritorio.servicios.AuthService;
 import co.edu.reportes.escritorio.sesion.SesionUsuario;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
+import java.net.http.HttpTimeoutException;
 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -57,7 +60,7 @@ public class LoginControlador {
             LoginResponse respuesta = tarea.getValue();
 
             if (respuesta == null ||
-                respuesta.getUsuario() == null) {
+                    respuesta.getUsuario() == null) {
 
                 mensajeError.setText(
                         "Respuesta inválida del servidor."
@@ -75,7 +78,7 @@ public class LoginControlador {
             }
 
             if (respuesta.getAccess() == null ||
-                respuesta.getAccess().isBlank()) {
+                    respuesta.getAccess().isBlank()) {
 
                 mensajeError.setText(
                         "No se recibió el token de acceso."
@@ -92,9 +95,36 @@ public class LoginControlador {
         });
 
         tarea.setOnFailed(event -> {
-            mensajeError.setText(
-                    "No fue posible iniciar sesión. Revisa tus credenciales."
-            );
+
+            Throwable error = tarea.getException();
+
+            if (error instanceof HttpTimeoutException) {
+                mensajeError.setText(
+                        "Tiempo de espera agotado. Inténtalo nuevamente."
+                );
+
+            } else if (error instanceof ConnectException ||
+                    error instanceof UnknownHostException) {
+
+                mensajeError.setText(
+                        "No se pudo conectar con el servidor. Comprueba tu conexión."
+                );
+
+            } else if (error instanceof IOException) {
+
+                String mensaje = error.getMessage();
+
+                mensajeError.setText(
+                        mensaje != null && !mensaje.isBlank()
+                                ? mensaje
+                                : "No fue posible completar la solicitud."
+                );
+
+            } else {
+                mensajeError.setText(
+                        "Ocurrió un error inesperado al iniciar sesión."
+                );
+            }
         });
 
         Thread hilo = new Thread(tarea);

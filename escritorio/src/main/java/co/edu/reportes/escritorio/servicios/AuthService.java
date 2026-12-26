@@ -17,19 +17,27 @@ public class AuthService {
 
     private final HttpClient cliente;
     private final Gson gson;
+    private final String baseUrl;
 
     public AuthService() {
-        cliente = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+        this(
+                HttpClient.newBuilder()
+                        .connectTimeout(Duration.ofSeconds(10))
+                        .build(),
+                ApiConfig.BASE_URL
+        );
+    }
 
-        gson = new Gson();
+    AuthService(HttpClient cliente, String baseUrl) {
+        this.cliente = cliente;
+        this.baseUrl = baseUrl;
+        this.gson = new Gson();
     }
 
     public LoginResponse login(String username, String password)
             throws IOException, InterruptedException {
 
-        String url = ApiConfig.BASE_URL + "/auth/login/";
+        String url = baseUrl + "/auth/login/";
 
         String json = gson.toJson(
                 new Credenciales(username, password)
@@ -66,14 +74,6 @@ public class AuthService {
         throw new IOException(
                 "Error de autenticación. Código HTTP: "
                 + response.statusCode()
-        );
-    }
-
-    public void probarConexion() {
-        System.out.println(
-                "URL API: "
-                + ApiConfig.BASE_URL
-                + "/auth/login/"
         );
     }
 
