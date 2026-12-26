@@ -14,11 +14,22 @@
             fx:controller="co.edu.reportes.escritorio.controladores.PrincipalControlador"
             style="-fx-padding: 20;">
 
+    <!-- ENCABEZADO -->
     <top>
-        <Label text="Panel de Administración"
-               style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+        <HBox spacing="20"
+              alignment="CENTER_LEFT"
+              style="-fx-padding: 0 0 15 0;">
+
+            <Label text="Panel de Administración"
+                   style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+
+            <Button text="Ver estadísticas"
+                    onAction="#abrirEstadisticas"/>
+
+        </HBox>
     </top>
 
+    <!-- TABLA DE REPORTES -->
     <center>
         <TableView fx:id="tablaReportes">
             <columns>
@@ -31,17 +42,22 @@
         </TableView>
     </center>
 
+    <!-- GESTIÓN DE ESTADOS -->
     <bottom>
-        <VBox spacing="10" style="-fx-padding: 15 0 0 0;">
+        <VBox spacing="10"
+              style="-fx-padding: 15 0 0 0;">
 
             <Label text="Gestión de estado del reporte"
                    style="-fx-font-size: 16; -fx-font-weight: bold;"/>
 
             <HBox spacing="10">
+
                 <Label text="Nuevo estado:"/>
+
                 <ComboBox fx:id="comboEstado"
                           promptText="Seleccione un estado"
                           prefWidth="200"/>
+
             </HBox>
 
             <TextArea fx:id="txtComentario"

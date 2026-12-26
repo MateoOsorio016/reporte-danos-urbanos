@@ -1,5 +1,6 @@
 package co.edu.reportes.escritorio.controladores;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,10 @@ import co.edu.reportes.escritorio.servicios.ReporteService;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -19,6 +23,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
 public class PrincipalControlador implements Initializable {
@@ -379,6 +384,35 @@ public class PrincipalControlador implements Initializable {
         });
 
         ejecutarTarea(tarea);
+    }
+
+    // NAVEGACIÓN HACIA ESTADÍSTICAS
+
+    @FXML
+    private void abrirEstadisticas() {
+
+        try {
+
+            FXMLLoader cargador = new FXMLLoader(
+                    getClass().getResource(
+                            "/co/edu/reportes/escritorio/estadisticas.fxml"
+                    )
+            );
+
+            Parent raiz = cargador.load();
+
+            Stage ventana = (Stage) tablaReportes
+                    .getScene()
+                    .getWindow();
+
+            ventana.setScene(new Scene(raiz));
+
+        } catch (IOException e) {
+
+            lblMensaje.setText(
+                    "No fue posible abrir las estadísticas."
+            );
+        }
     }
 
     private String obtenerMensajeError(
