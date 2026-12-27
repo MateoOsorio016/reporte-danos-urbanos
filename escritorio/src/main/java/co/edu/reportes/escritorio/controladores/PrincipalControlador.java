@@ -9,6 +9,7 @@ import java.util.ResourceBundle;
 import co.edu.reportes.escritorio.modelos.Reporte;
 import co.edu.reportes.escritorio.servicios.ReporteService;
 
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -93,12 +94,19 @@ public class PrincipalControlador implements Initializable {
                 new PropertyValueFactory<>("categoriaNombre")
         );
 
-        colEstado.setCellValueFactory(
-                new PropertyValueFactory<>("estado")
+        colEstado.setCellValueFactory(celda ->
+                new SimpleStringProperty(
+                        NOMBRES_ESTADOS.getOrDefault(
+                                celda.getValue().getEstado(),
+                                celda.getValue().getEstado()
+                        )
+                )
         );
 
-        colPrioridad.setCellValueFactory(
-                new PropertyValueFactory<>("prioridad")
+        colPrioridad.setCellValueFactory(celda ->
+                new SimpleStringProperty(
+                        legible(celda.getValue().getPrioridad())
+                )
         );
 
         configurarSelectorEstados();
@@ -428,6 +436,18 @@ public class PrincipalControlador implements Initializable {
         }
 
         return mensajePredeterminado;
+    }
+
+    private String legible(String texto) {
+
+        if (texto == null || texto.isBlank()) {
+            return "";
+        }
+
+        String limpio = texto.replace("_", " ").toLowerCase();
+
+        return Character.toUpperCase(limpio.charAt(0))
+                + limpio.substring(1);
     }
 
     private void ejecutarTarea(Task<?> tarea) {

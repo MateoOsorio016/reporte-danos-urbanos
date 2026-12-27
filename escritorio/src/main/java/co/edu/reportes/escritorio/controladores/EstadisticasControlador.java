@@ -37,6 +37,14 @@ public class EstadisticasControlador {
     @FXML
     private Button btnActualizar;
 
+    private static final Map<String, String> NOMBRES_ESTADOS = Map.of(
+            "PENDIENTE", "Pendiente",
+            "EN_REVISION", "En revisión",
+            "EN_PROCESO", "En proceso",
+            "RESUELTO", "Resuelto",
+            "RECHAZADO", "Rechazado"
+    );
+
     private final EstadisticasService servicio =
             new EstadisticasService();
 
@@ -115,7 +123,10 @@ public class EstadisticasControlador {
         return datos.entrySet()
                 .stream()
                 .map(entrada ->
-                        entrada.getKey()
+                        NOMBRES_ESTADOS.getOrDefault(
+                                entrada.getKey(),
+                                entrada.getKey()
+                        )
                                 + ": "
                                 + entrada.getValue()
                 )
