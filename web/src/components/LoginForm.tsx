@@ -22,9 +22,14 @@ export function LoginForm() {
 
   return (
     <div className="login-page">
+      <section className="login-portada" aria-hidden="true">
+        <span className="login-marca">Daños urbanos</span>
+        <p>Reportes ciudadanos de huecos, luminarias y andenes, con foto, ubicación y seguimiento de cada caso.</p>
+        <div className="login-via" />
+      </section>
       <form className="login" onSubmit={handleSubmit} aria-label="Iniciar sesión">
-        <h1>Daños urbanos</h1>
-        <p className="login-subtitle">Inicia sesión para ver los reportes</p>
+        <h1>Iniciar sesión</h1>
+        <p className="login-subtitle">Entra con tu usuario o correo para ver los reportes.</p>
         {aviso && <p className="login-warning" role="status">{aviso}</p>}
         <label>
           Usuario o correo
