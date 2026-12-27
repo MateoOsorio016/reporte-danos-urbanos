@@ -6,7 +6,7 @@ import { ReportDetail } from './components/ReportDetail';
 import { ReportList } from './components/ReportList';
 import { ReportMap } from './components/ReportMap';
 import { StatsPanel } from './components/StatsPanel';
-import { categoryLabel, filterReports, isAdmin, type Filters } from './domain/report';
+import { STATUSES, STATUS_COLORS, categoryLabel, filterReports, isAdmin, type Filters, type Status } from './domain/report';
 import { useCategorias } from './hooks/useCategorias';
 import { useReports } from './hooks/useReports';
 
@@ -26,12 +26,17 @@ function Dashboard() {
     <div className="layout">
       <aside>
         <header className="topbar">
-          <h1>Daños urbanos</h1>
+          <div className="marca">
+            <h1>Daños urbanos</h1>
+            <span className="marca-sub">{admin ? 'Panel de administración' : 'Mis reportes'}</span>
+          </div>
           <div className="user">
             <span data-testid="user-name">{usuario?.username}</span>
             <button type="button" data-testid="logout" onClick={logout}>Salir</button>
           </div>
         </header>
+        <div className="franja" aria-hidden="true" />
+        <div className="panel">
         {admin && (
           <nav className="tabs" aria-label="Secciones">
             <button type="button" data-testid="tab-reportes" aria-pressed={tab === 'reportes'}
@@ -50,7 +55,7 @@ function Dashboard() {
             {error && <p role="alert">{error}</p>}
             {!loading && !error && (
               <>
-                <p data-testid="count">Reportes: {visible.length}</p>
+                <p className="conteo" data-testid="count">Reportes: {visible.length}</p>
                 {selected ? (
                   <ReportDetail
                     report={selected}
@@ -66,9 +71,15 @@ function Dashboard() {
             )}
           </>
         )}
+        </div>
       </aside>
       <main>
-        <ReportMap reports={visible} categorias={categorias} onSelect={setSelectedId} />
+        <ReportMap reports={visible} categorias={categorias} selected={selected} onSelect={setSelectedId} />
+        <ul className="leyenda" aria-label="Estados">
+          {(Object.keys(STATUSES) as Status[]).map((s) => (
+            <li key={s}><span style={{ background: STATUS_COLORS[s] }} />{STATUSES[s]}</li>
+          ))}
+        </ul>
       </main>
     </div>
   );
