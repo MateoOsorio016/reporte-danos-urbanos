@@ -42,8 +42,8 @@ export function ReportDetail({ report, categoryName, onClose, admin = false, onU
 
   return (
     <section className="detail" data-testid="report-detail" aria-label="Detalle del reporte">
-      <button type="button" data-testid="close-detail" onClick={onClose}>Cerrar</button>
-      <h2>{categoryName}</h2>
+      <button type="button" className="volver" data-testid="close-detail" onClick={onClose}>Volver a la lista</button>
+      <h2>{categoryName} <span className="detalle-id">#{report.id}</span></h2>
       <div className="badges">
         <span className="badge" data-testid="detail-status" style={{ background: STATUS_COLORS[report.status] }}>
           {STATUSES[report.status]}
@@ -57,9 +57,17 @@ export function ReportDetail({ report, categoryName, onClose, admin = false, onU
       ) : (
         <p className="no-photo">Sin foto disponible</p>
       )}
-      <p>{report.description}</p>
-      <p><strong>Dirección:</strong> {report.address}</p>
-      {report.citizen && <p><strong>Reportado por:</strong> {report.citizen}</p>}
+      <p className="descripcion">{report.description}</p>
+      <dl className="datos">
+        <dt>Dirección</dt>
+        <dd>{report.address || 'Sin dirección'}</dd>
+        {report.citizen && (
+          <>
+            <dt>Reportado por</dt>
+            <dd>{report.citizen}</dd>
+          </>
+        )}
+      </dl>
 
       {admin && (
         <AdminActions

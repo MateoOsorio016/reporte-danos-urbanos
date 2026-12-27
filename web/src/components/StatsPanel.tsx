@@ -64,7 +64,7 @@ export function StatsPanel() {
       ) : (
         <ul className="bars">
           {categorias.map(([nombre, v]) => (
-            <Bar key={nombre} label={nombre} value={v} max={maxCategoria} color="#1565c0" />
+            <Bar key={nombre} label={nombre} value={v} max={maxCategoria} color="#4a5157" />
           ))}
         </ul>
       )}
