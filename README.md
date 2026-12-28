@@ -8,31 +8,11 @@ Proyecto de la materia **Calidad de Software**.
 | Componente | Tecnología | Usuario | Carpeta |
 |---|---|---|---|
 | API | Python, Django REST Framework, JWT | Todas las apps | `backend/` |
-| Web | React, TypeScript, Leaflet | Público (mapa de reportes) | `web/` |
+| Web | React, TypeScript, Leaflet | Administrador | `web/` |
 | Escritorio | Java, JavaFX | Administrador | `escritorio/` |
-| Móvil | Kotlin, Jetpack Compose, Retrofit | Ciudadano | `movil/` |
+| Móvil | Kotlin, Jetpack Compose, Retrofit | Ciudadano y administrador | `movil/` |
 
-> [!WARNING]
-> ## ⚠️ IMPORTANTE: CONFIGURACIÓN DE CONEXIÓN DE LA APP MÓVIL
->
-> La aplicación Android necesita conectarse al backend Django mediante una dirección IP.
->
-> **La IP configurada durante el desarrollo es `192.168.1.11`.** Esta dirección corresponde al computador utilizado para las pruebas y no necesariamente funcionará en otros equipos o redes.
->
-> Antes de ejecutar la aplicación en un celular físico:
->
-> 1. Ejecutar `ipconfig` en Windows.
-> 2. Identificar la dirección IPv4 del adaptador Wi-Fi.
-> 3. Actualizar `SERVER_BASE_URL` en `movil/app/src/main/java/co/edu/reportes/movil/data/remote/RetrofitClient.kt`.
-> 4. Conectar el celular y el computador a la misma red Wi-Fi.
-> 5. Iniciar Django con `python manage.py runserver 0.0.0.0:8000`.
->
-> Para el emulador de Android Studio se utiliza `10.0.2.2` en lugar de la IP local del computador.
->
-> **No utilizar la IP `192.168.1.11` sin verificarla previamente.**
->
-> Consulta [`movil/README.md`](movil/README.md) para conocer el procedimiento completo de configuración.
-
+La API está publicada en `https://mateosorio016.pythonanywhere.com/api/`. La web, el escritorio y la app móvil se conectan a esa dirección, así que no hace falta levantar el backend en el computador para usarlas.
 
 ## Estructura del repositorio
 
@@ -47,7 +27,6 @@ Proyecto de la materia **Calidad de Software**.
 │   ├── uml/            Diagramas UML
 │   ├── pruebas/        Evidencias de pruebas
 │   └── metricas/       Reportes métricos y de SonarQube
-└── entregables/    Ejecutables finales (.apk y .jar)
 ```
 
 ## Requisitos
@@ -106,19 +85,19 @@ Ver [movil/README.md](movil/README.md).
 
 ## Ejecutables
 
-Los instaladores finales están en `entregables/`:
+Los ejecutables están publicados en [Releases](https://github.com/MateoOsorio016/reporte-danos-urbanos/releases):
 
-- `reporte-danos-urbanos.apk`: app móvil
-- `panel-administracion.jar`: app de escritorio (requiere Java 21)
+- `app-debug.apk` (release `movil-v0.2.0`): app móvil, Android 8.0 o superior.
+- `panel-administracion.jar` (release `escritorio-v1.0.0`): app de escritorio, requiere Java 21 o superior. Se abre con `java -jar panel-administracion.jar`.
 
 ## Equipo
 
 | Integrante | Componente |
 |---|---|
-| Mateo Osorio Montes | API, app móvil e infraestructura |
-| Vanesa | Web |
-| Alex | Escritorio |
-| _Por definir_ | Pruebas y app móvil |
+| Mateo Osorio Montes | API, infraestructura e integración continua |
+| Kely Vanesa Serna Herrera | Web |
+| Álvaro Alexander Meza Gamboa | Escritorio |
+| Diego | App móvil y pruebas |
 
 ## Cómo contribuir
 
