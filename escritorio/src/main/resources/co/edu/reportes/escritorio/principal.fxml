@@ -3,6 +3,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TableColumn?>
@@ -12,67 +13,90 @@
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="co.edu.reportes.escritorio.controladores.PrincipalControlador"
-            style="-fx-padding: 20;">
+            stylesheets="@estilos.css"
+            prefWidth="900"
+            prefHeight="600">
 
-    <!-- ENCABEZADO -->
     <top>
-        <HBox spacing="20"
-              alignment="CENTER_LEFT"
-              style="-fx-padding: 0 0 15 0;">
+        <VBox>
+            <HBox styleClass="encabezado">
 
-            <Label text="Panel de Administración"
-                   style="-fx-font-size: 20; -fx-font-weight: bold;"/>
+                <VBox>
+                    <Label text="Reporte de Daños Urbanos"
+                           styleClass="encabezado-titulo"/>
+                    <Label text="Panel de administración"
+                           styleClass="encabezado-subtitulo"/>
+                </VBox>
 
-            <Button text="Ver estadísticas"
-                    onAction="#abrirEstadisticas"/>
+                <Region HBox.hgrow="ALWAYS"/>
 
-        </HBox>
+                <Button text="Ver estadísticas"
+                        onAction="#abrirEstadisticas"
+                        styleClass="boton-claro"/>
+
+            </HBox>
+            <Region styleClass="franja"/>
+        </VBox>
     </top>
 
-    <!-- TABLA DE REPORTES -->
     <center>
-        <TableView fx:id="tablaReportes">
-            <columns>
-                <TableColumn fx:id="colId" text="ID"/>
-                <TableColumn fx:id="colCiudadano" text="Ciudadano"/>
-                <TableColumn fx:id="colCategoria" text="Categoría"/>
-                <TableColumn fx:id="colEstado" text="Estado"/>
-                <TableColumn fx:id="colPrioridad" text="Prioridad"/>
-            </columns>
-        </TableView>
-    </center>
+        <HBox styleClass="contenido">
 
-    <!-- GESTIÓN DE ESTADOS -->
-    <bottom>
-        <VBox spacing="10"
-              style="-fx-padding: 15 0 0 0;">
+            <VBox spacing="8" HBox.hgrow="ALWAYS">
 
-            <Label text="Gestión de estado del reporte"
-                   style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+                <Label text="Reportes"
+                       styleClass="titulo-seccion"/>
 
-            <HBox spacing="10">
+                <TableView fx:id="tablaReportes"
+                           VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" maxWidth="70"/>
+                        <TableColumn fx:id="colCiudadano" text="Ciudadano"/>
+                        <TableColumn fx:id="colCategoria" text="Categoría"/>
+                        <TableColumn fx:id="colEstado" text="Estado"/>
+                        <TableColumn fx:id="colPrioridad" text="Prioridad"/>
+                    </columns>
+                </TableView>
 
-                <Label text="Nuevo estado:"/>
+            </VBox>
+
+            <VBox styleClass="tarjeta, tarjeta-acento"
+                  prefWidth="270"
+                  minWidth="250">
+
+                <Label text="Cambiar estado"
+                       styleClass="titulo-seccion"/>
+
+                <Label fx:id="lblMensaje"
+                       styleClass="mensaje"
+                       wrapText="true"/>
+
+                <Label text="Nuevo estado"
+                       styleClass="etiqueta"/>
 
                 <ComboBox fx:id="comboEstado"
                           promptText="Seleccione un estado"
-                          prefWidth="200"/>
+                          maxWidth="Infinity"/>
 
-            </HBox>
+                <Label text="Comentario (opcional)"
+                       styleClass="etiqueta"/>
 
-            <TextArea fx:id="txtComentario"
-                      promptText="Comentario administrativo (opcional)"
-                      prefRowCount="2"
-                      wrapText="true"/>
+                <TextArea fx:id="txtComentario"
+                          prefRowCount="4"
+                          wrapText="true"/>
 
-            <Button fx:id="btnActualizarEstado"
-                    text="Actualizar estado"
-                    onAction="#actualizarEstado"/>
+                <Button fx:id="btnActualizarEstado"
+                        text="Actualizar estado"
+                        onAction="#actualizarEstado"
+                        styleClass="boton-principal"
+                        maxWidth="Infinity"/>
 
-            <Label fx:id="lblMensaje"
-                   wrapText="true"/>
+            </VBox>
 
-        </VBox>
-    </bottom>
+        </HBox>
+    </center>
 
 </BorderPane>

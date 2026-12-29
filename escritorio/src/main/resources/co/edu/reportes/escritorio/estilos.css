@@ -1,0 +1,218 @@
+.root {
+    -asfalto: #23272b;
+    -concreto: #ecedea;
+    -concreto-claro: #f8f8f6;
+    -linea: #d4d6d1;
+    -senal: #f2b807;
+    -senal-oscura: #c99600;
+    -texto-suave: #5d6368;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -concreto;
+}
+
+.encabezado {
+    -fx-background-color: -asfalto;
+    -fx-padding: 14 24 14 24;
+    -fx-spacing: 16;
+    -fx-alignment: center-left;
+}
+
+.encabezado-titulo {
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.encabezado-subtitulo {
+    -fx-text-fill: #b9bdb6;
+    -fx-font-size: 12px;
+}
+
+.franja {
+    -fx-min-height: 4;
+    -fx-pref-height: 4;
+    -fx-max-height: 4;
+    -fx-background-color: linear-gradient(from 0px 0px to 40px 0px, repeat, -senal 70%, -asfalto 70%);
+}
+
+.contenido {
+    -fx-padding: 20 24 20 24;
+    -fx-spacing: 16;
+}
+
+.tarjeta {
+    -fx-background-color: white;
+    -fx-border-color: -linea;
+    -fx-border-width: 1;
+    -fx-padding: 16;
+    -fx-spacing: 10;
+}
+
+.tarjeta-acento {
+    -fx-border-color: -senal -linea -linea -linea;
+    -fx-border-width: 3 1 1 1;
+}
+
+.titulo-seccion {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -asfalto;
+}
+
+.etiqueta {
+    -fx-text-fill: -texto-suave;
+    -fx-font-size: 12px;
+}
+
+.dato-grande {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -asfalto;
+}
+
+.mensaje {
+    -fx-text-fill: -texto-suave;
+    -fx-font-size: 12px;
+}
+
+.mensaje-error {
+    -fx-text-fill: #b3261e;
+    -fx-font-size: 12px;
+}
+
+.button {
+    -fx-background-color: white;
+    -fx-border-color: -linea;
+    -fx-border-width: 1;
+    -fx-background-radius: 2;
+    -fx-border-radius: 2;
+    -fx-padding: 7 14 7 14;
+    -fx-text-fill: -asfalto;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-border-color: -asfalto;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+.boton-principal {
+    -fx-background-color: -senal;
+    -fx-border-color: -senal;
+    -fx-font-weight: bold;
+}
+
+.boton-principal:hover {
+    -fx-background-color: -senal-oscura;
+    -fx-border-color: -senal-oscura;
+}
+
+.boton-claro {
+    -fx-background-color: transparent;
+    -fx-border-color: #5d6368;
+    -fx-text-fill: white;
+}
+
+.boton-claro:hover {
+    -fx-border-color: -senal;
+    -fx-text-fill: -senal;
+}
+
+.text-field, .password-field, .text-area, .combo-box {
+    -fx-background-color: white;
+    -fx-border-color: -linea;
+    -fx-border-width: 1;
+    -fx-background-radius: 2;
+    -fx-border-radius: 2;
+}
+
+.text-field, .password-field {
+    -fx-padding: 8 10 8 10;
+}
+
+.text-field:focused, .password-field:focused, .text-area:focused, .combo-box:focused {
+    -fx-border-color: -senal-oscura;
+}
+
+.text-area .content {
+    -fx-background-color: white;
+}
+
+.table-view, .list-view {
+    -fx-background-color: white;
+    -fx-border-color: -linea;
+    -fx-border-width: 1;
+    -fx-padding: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -concreto-claro;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -linea transparent;
+    -fx-padding: 6 0 6 0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -texto-suave;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 8;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #eeefec transparent;
+    -fx-cell-size: 34;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -concreto-claro;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #fdf3d1;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -asfalto;
+}
+
+.table-cell {
+    -fx-padding: 0 0 0 8;
+    -fx-border-color: transparent;
+}
+
+.list-cell {
+    -fx-padding: 8 12 8 12;
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #eeefec transparent;
+}
+
+.list-cell:selected {
+    -fx-background-color: #fdf3d1;
+    -fx-text-fill: -asfalto;
+}
+
+.login-fondo {
+    -fx-background-color: -concreto;
+}
+
+.login-tarjeta {
+    -fx-background-color: white;
+    -fx-border-color: -senal -linea -linea -linea;
+    -fx-border-width: 4 1 1 1;
+    -fx-padding: 28 32 24 32;
+    -fx-spacing: 12;
+}
+
+.login-titulo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
