@@ -182,6 +182,12 @@ public class PrincipalControlador implements Initializable {
                 FXCollections.observableArrayList(estados)
         );
 
+        comboEstado.setPromptText(
+                estados.isEmpty()
+                        ? "Estado final"
+                        : "Seleccione un estado"
+        );
+
         if (estados.isEmpty()) {
 
             lblMensaje.setText(
@@ -205,6 +211,12 @@ public class PrincipalControlador implements Initializable {
     }
 
     private void actualizarBoton() {
+
+        boolean sinOpciones = actualizando
+                || comboEstado.getItems().isEmpty();
+
+        comboEstado.setDisable(sinOpciones);
+        txtComentario.setDisable(sinOpciones);
 
         btnActualizarEstado.setDisable(
                 actualizando
@@ -250,8 +262,6 @@ public class PrincipalControlador implements Initializable {
 
             actualizando = false;
             tablaReportes.setDisable(false);
-            comboEstado.setDisable(false);
-            txtComentario.setDisable(false);
 
             actualizarBoton();
         });
@@ -277,8 +287,6 @@ public class PrincipalControlador implements Initializable {
 
             actualizando = false;
             tablaReportes.setDisable(false);
-            comboEstado.setDisable(false);
-            txtComentario.setDisable(false);
 
             actualizarBoton();
         });
@@ -378,8 +386,6 @@ public class PrincipalControlador implements Initializable {
             actualizando = false;
 
             tablaReportes.setDisable(false);
-            comboEstado.setDisable(false);
-            txtComentario.setDisable(false);
 
             actualizarBoton();
 

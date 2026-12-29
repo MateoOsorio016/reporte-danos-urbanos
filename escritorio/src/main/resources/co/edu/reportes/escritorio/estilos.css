@@ -216,3 +216,30 @@
     -fx-font-size: 20px;
     -fx-font-weight: bold;
 }
+
+.list-cell {
+    -fx-text-fill: -asfalto;
+}
+
+.list-cell:filled:hover, .list-cell:filled:selected:hover {
+    -fx-background-color: #fdf3d1;
+    -fx-text-fill: -asfalto;
+}
+
+.combo-box-popup .list-view {
+    -fx-border-color: -linea;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 8, 0, 0, 2);
+}
+
+.combo-box-popup .list-cell {
+    -fx-padding: 7 10 7 10;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -asfalto;
+}
+
+.combo-box:disabled, .text-area:disabled {
+    -fx-opacity: 0.55;
+}
