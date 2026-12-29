@@ -1,39 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns:fx="http://javafx.com/fxml"
       fx:controller="co.edu.reportes.escritorio.controladores.LoginControlador"
+      stylesheets="@estilos.css"
+      styleClass="login-fondo"
       alignment="CENTER"
-      spacing="15"
       prefWidth="450"
       prefHeight="400">
 
-    <padding>
-        <Insets top="30" right="40" bottom="30" left="40"/>
-    </padding>
+    <VBox styleClass="login-tarjeta"
+          maxWidth="340">
 
-    <Label text="Reporte de Daños Urbanos"
-           style="-fx-font-size: 22; -fx-font-weight: bold;"/>
+        <Label text="Reporte de Daños Urbanos"
+               styleClass="login-titulo"/>
 
-    <Label text="Inicio de sesión - Administrador"
-           style="-fx-font-size: 15;"/>
+        <Label text="Panel de administración"
+               styleClass="etiqueta"/>
 
-    <TextField fx:id="campoUsuario"
-               promptText="Usuario"
-               maxWidth="300"/>
+        <Label text="Usuario o correo"
+               styleClass="etiqueta"/>
 
-    <PasswordField fx:id="campoPassword"
-                   promptText="Contraseña"
-                   maxWidth="300"/>
+        <TextField fx:id="campoUsuario"/>
 
-    <Button text="Iniciar sesión"
-            onAction="#iniciarSesion"
-            maxWidth="300"/>
+        <Label text="Contraseña"
+               styleClass="etiqueta"/>
 
-    <Label fx:id="mensajeError"
-           textFill="red"/>
+        <PasswordField fx:id="campoPassword"/>
+
+        <Button text="Iniciar sesión"
+                onAction="#iniciarSesion"
+                defaultButton="true"
+                styleClass="boton-principal"
+                maxWidth="Infinity"/>
+
+        <Label fx:id="mensajeError"
+               styleClass="mensaje-error"
+               wrapText="true"/>
+
+    </VBox>
 
 </VBox>
