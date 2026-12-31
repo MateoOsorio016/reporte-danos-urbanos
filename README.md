@@ -97,7 +97,7 @@ Los ejecutables están publicados en [Releases](https://github.com/MateoOsorio01
 | Mateo Osorio Montes | API, infraestructura e integración continua |
 | Kely Vanesa Serna Herrera | Web |
 | Álvaro Alexander Meza Gamboa | Escritorio |
-| Diego | App móvil y pruebas |
+| Diego Andrés Noriega Gómez | App móvil y pruebas |
 
 ## Cómo contribuir
 
